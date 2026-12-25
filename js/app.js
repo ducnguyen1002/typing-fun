@@ -4,11 +4,11 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const icon = (n, c = '') => `<svg class="${c}"><use href="#i-${n}"/></svg>`;
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const nf = n => Math.round(n).toLocaleString('vi-VN');
+const nf = n => Math.round(n).toLocaleString(UI === 'en' ? 'en-US' : 'vi-VN');
 
 /* ---------- Lưu tiến độ ---------- */
 const SAVE = 'golano.v1';
-const S = { diff: 0, lang: 'vi', dur: 60, stars: {}, lessons: {}, keys: {}, best: {}, endless: {}, open: false, theme: null, hero: 'wizard', music: true, sfx: true, kb: null };
+const S = { diff: 0, lang: 'vi', ui: 'vi', dur: 60, stars: {}, lessons: {}, keys: {}, best: {}, endless: {}, open: false, theme: null, hero: 'wizard', music: true, sfx: true, kb: null };
 try { Object.assign(S, JSON.parse(localStorage.getItem(SAVE)) || {}); } catch { /* bộ nhớ bị chặn: vẫn chơi được */ }
 const save = () => { try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch { /* bỏ qua */ } };
 if (!HEROES[S.hero]) S.hero = 'wizard';
@@ -20,7 +20,7 @@ const songFor = w => TH().song >= 0 ? TH().song : w > 2 ? 2 : w % 2;
 const cleared = i => DIFFS.some(d => S.stars[d.id + i]);
 const track = (ch, ok) => { const k = S.keys[ch] || (S.keys[ch] = { n: 0, e: 0 }); k.n++; if (!ok) k.e++; };
 const weakKeys = src => Object.entries(src).filter(([c, k]) => c !== ' ' && k.e > 0).sort((a, b) => (b[1].e / (b[1].n + 3)) - (a[1].e / (a[1].n + 3))).slice(0, 6).map(x => x[0]);
-const weakHtml = l => l.length ? `<p>Phím cần luyện thêm</p><div class="weak">${l.map(c => `<i style="--f:${FINGERS[FINGER_OF[CHAR[c].code]].color}">${esc(c)}</i>`).join('')}</div>` : '';
+const weakHtml = l => l.length ? `<p>${tr('Phím cần luyện thêm')}</p><div class="weak">${l.map(c => `<i style="--f:${FINGERS[FINGER_OF[CHAR[c].code]].color}">${esc(c)}</i>`).join('')}</div>` : '';
 
 /* ---------- Bàn phím và bàn tay ---------- */
 let sticky = {};
@@ -73,12 +73,12 @@ function seg(el, items, cur, fn) {
   el.innerHTML = items.map(([v, l, c], i) => `<button role="radio" aria-checked="${v === cur}" data-i="${i}" style="${c ? `--c:${c};--t:#2b1a5a` : ''}">${l}</button>`).join('');
   el.onclick = e => { const b = e.target.closest('button'); if (b) { Snd.click(); fn(items[b.dataset.i][0]); b.blur(); } };
 }
-const langSeg = again => document.querySelectorAll('.langs').forEach(el => seg(el, [['vi', 'Tiếng Việt không dấu'], ['en', 'Tiếng Anh']], S.lang, v => { S.lang = v; save(); again(); }));
-const starsHtml = n => `<span class="stars" role="img" aria-label="${n} trên 3 sao">${[1, 2, 3].map(i => icon('star', i <= n ? 'on' : '')).join('')}</span>`;
+const langSeg = again => document.querySelectorAll('.langs').forEach(el => seg(el, [['vi', tr('Tiếng Việt không dấu')], ['en', tr('Tiếng Anh')]], S.lang, v => { S.lang = v; save(); again(); }));
+const starsHtml = n => `<span class="stars" role="img" aria-label="${tt`${n} trên 3 sao`}">${[1, 2, 3].map(i => icon('star', i <= n ? 'on' : '')).join('')}</span>`;
 function renderMap() {
   const d = DIFFS[S.diff]; renderThemes($('themeBar2'));
   seg($('diffs'), DIFFS.map((x, i) => [i, x.name, x.color]), S.diff, v => { S.diff = v; save(); renderMap(); });
-  langSeg(renderMap); $('diffDesc').textContent = d.desc + ' Mỗi màn có 3 mạng.';
+  langSeg(renderMap); $('diffDesc').textContent = d.desc + ' ' + tr('Mỗi màn có 3 mạng.');
   $('worlds').innerHTML = TH().worlds.map(([name, color], wi) => `<section class="world" style="--c:${color}"><canvas width="320" height="200" data-w="${wi}"></canvas><h3>${name}</h3><p>${WORLD_KEYS[wi]}</p>${LEVELS.map((l, i) => {
     if (l.w !== wi) return ''; const open = S.open || i === 0 || cleared(i - 1) || cleared(i);
     return `<button class="lv${l.boss ? ' boss' : ''}" data-l="${i}" ${open ? '' : 'disabled'}><span class="${l.boss ? 'bs' : ''}">${l.boss ? icon('skull') : i + 1 + '. '}${lvName(l)}</span>${open ? starsHtml(S.stars[d.id + i] || 0) : icon('lock')}</button>`;
@@ -88,11 +88,11 @@ function renderMap() {
 }
 // trùm kèm chi, dùng cho hình minh họa và màn chính
 function bossArt(g, b, x, y, R, n, t) {
-  for (let i = 0; i < n; i++) { const s = b.kind === 'hydra' || i % 2 ? -1 : 1, q = Math.floor(i / 2) / Math.max(1, n / 2 - 1); g.save(); g.translate(x, y); g.scale(-s, 1); drawLimb(g, b.kind, -R * .5, -R * (.35 + q * .5), -R * (1.55 + (i % 3) * .2), -R * (.2 + (b.kind === 'hydra' ? i / n * 1.9 : q * 1.35)), R, { ...b, t, i }); g.restore(); }
+  for (let i = 0; i < n; i++) { const one = b.kind === 'hydra' || !!AIR[b.kind], s = one || i % 2 ? -1 : 1, q = Math.floor(i / 2) / Math.max(1, n / 2 - 1); g.save(); g.translate(x, y); g.scale(-s, 1); drawLimb(g, b.kind, -R * .5, -R * (.35 + q * .5), -R * (1.55 + (i % 3) * .2), -R * (.2 + (one ? i / n * 1.9 : q * 1.35)), R, { ...b, t, i }); g.restore(); }
   drawBoss(g, b.kind, x, y, R, { ...b, t });
 }
 const nextLevel = () => { const i = LEVELS.findIndex((_, i) => !S.stars[DIFFS[S.diff].id + i]); return i < 0 ? LEVELS.length - 1 : i; };
-function renderHome() { const i = nextLevel(), l = LEVELS[i]; $('goSub').textContent = `Màn ${i + 1}${l.boss ? ', đánh trùm' : ''}: ${lvName(l)} (${DIFFS[S.diff].name})`; renderThemes($('themeBar')); renderHeroes(); }
+function renderHome() { const i = nextLevel(), l = LEVELS[i]; $('goSub').textContent = l.boss ? tt`Màn ${i + 1}, đánh trùm: ${lvName(l)} (${DIFFS[S.diff].name})` : tt`Màn ${i + 1}: ${lvName(l)} (${DIFFS[S.diff].name})`; renderThemes($('themeBar')); renderHeroes(); }
 /* Chọn giao diện và nhân vật: hiện sẵn, bấm là đổi ngay */
 const radios = (el, list, cur, fn) => {
   el.innerHTML = list.map(([id, label]) => `<button role="radio" data-id="${id}" aria-checked="${id === cur}" tabindex="${id === cur ? 0 : -1}" aria-label="${label}" title="${label}"><canvas width="200" height="130"></canvas><span>${label}</span></button>`).join('');
@@ -120,8 +120,8 @@ $('goMap').onclick = () => { Snd.click(); show('map'); };
 $('goLearn').onclick = () => { Snd.click(); show('learn'); };
 $('goTest').onclick = e => { e.target.blur(); Snd.click(); show('test'); };
 $('goEndless').onclick = () => {
-  Snd.click(); modal(`<h2 id="mTitle">Sinh tồn</h2><p>Quái ra mãi và nhanh dần, cứ hạ 20 con là gặp một con trùm. 3 mạng, bạn trụ được bao lâu?</p>${DIFFS.map(d => S.endless[d.id] ? `<p>Kỷ lục ${d.name}: ${nf(S.endless[d.id])} điểm</p>` : '').join('')}`,
-    [...DIFFS.map((d, i) => [d.name, 'white', () => { S.diff = i; save(); startLevel(-1); }]), ['Đóng', '', closeModal]]);
+  Snd.click(); modal(`<h2 id="mTitle">${tr('Sinh tồn')}</h2><p>${tr('Quái ra mãi và nhanh dần, cứ hạ 20 con là gặp một con trùm. 3 mạng, bạn trụ được bao lâu?')}</p>${DIFFS.map(d => S.endless[d.id] ? '<p>' + tt`Kỷ lục ${d.name}: ${nf(S.endless[d.id])} điểm` + '</p>' : '').join('')}`,
+    [...DIFFS.map((d, i) => [d.name, 'white', () => { S.diff = i; save(); startLevel(-1); }]), [tr('Đóng'), '', closeModal]]);
 };
 $('bBack').onclick = () => { Snd.click(); show(screen === 'lesson' ? 'learn' : 'home'); };
 function audioBtns() { $('bMusic').classList.toggle('off', !S.music); $('bSfx').classList.toggle('off', !S.sfx); Snd.on.music = S.music; Snd.on.sfx = S.sfx; Snd.apply(); }
@@ -177,7 +177,7 @@ const tileFont = (px, big) => `700 ${px}px "Baloo 2","Trebuchet MS",sans-serif`;
 
 function startLevel(i) {
   const d = DIFFS[S.diff], endless = i < 0;
-  const lv = endless ? { w: Math.random() * 5 | 0, name: 'Sinh tồn', kind: 'words', set: ALL } : LEVELS[i];
+  const lv = endless ? { w: Math.random() * 5 | 0, name: tr('Sinh tồn'), kind: 'words', set: ALL } : LEVELS[i];
   show('game'); setScene(lv.w);
   G = {
     i, lv, d, endless, lives: 3, mons: [], fx: [], target: null, score: 0, combo: 0, maxCombo: 0, hits: 0, miss: 0, keys: {}, active: 0, kills: 0, charge: 0,
@@ -186,12 +186,12 @@ function startLevel(i) {
   };
   G.total = G.left; $('kbG').hidden = !(S.kb ?? S.diff < 2); $('bKb').classList.toggle('off', $('kbG').hidden); layout();
   Snd.music(songFor(lv.w), d.bpm); hud(); G.paused = true;
-  modal(`<h2 id="mTitle">${endless ? 'Sinh tồn' : `${lv.boss ? 'Trùm' : `Màn ${i + 1}`}: ${lvName(lv)}`}</h2><p>${lv.tip || 'Quái nhanh dần sau mỗi 10 con bị hạ.'}</p>${lv.boss ? `<p>Hạ đám lính rồi chặt hết ${d.limbs} ${LIMB[bossOf(lv.w).kind]} của trùm. Mỗi cái là một chuỗi phím phải gõ đúng thứ tự. Chặt hết thì tung đòn kết liễu!</p>` : '<p>Gõ chữ trên đầu quái trước khi nó chạm vào bạn. Gõ sai làm mất chuỗi combo.</p>'}<p>Đầy thanh bom thì bấm Enter để quét sạch quái. Backspace để đổi mục tiêu.</p>`,
-    [['Vào trận!', 'pink', () => { closeModal(); G.paused = false; }], ['Quay lại', 'white', () => show(endless ? 'home' : 'map')]], 150);
+  modal(`<h2 id="mTitle">${endless ? tr('Sinh tồn') : lv.boss ? tt`Trùm: ${lvName(lv)}` : tt`Màn ${i + 1}: ${lvName(lv)}`}</h2><p>${lv.tip || tr('Quái nhanh dần sau mỗi 10 con bị hạ.')}</p>${lv.boss ? '<p>' + tt`Hạ đám lính rồi phá hết ${d.limbs} ${LIMB[bossOf(lv.w).kind]} của trùm. Mỗi cái là một chuỗi phím phải gõ đúng thứ tự. Phá hết thì tung đòn kết liễu!` + '</p>' : '<p>' + tr('Gõ chữ trên đầu quái trước khi nó chạm vào bạn. Gõ sai làm mất chuỗi combo.') + '</p>'}<p>${tr('Đầy thanh bom thì bấm Enter để quét sạch quái. Backspace để đổi mục tiêu.')}</p>`,
+    [[tr('Vào trận!'), 'pink', () => { closeModal(); G.paused = false; }], [tr('Quay lại'), 'white', () => show(endless ? 'home' : 'map')]], 150);
 }
 function pause() {
   if (!G || G.over || G.paused) return; G.paused = true;
-  modal('<h2 id="mTitle">Tạm dừng</h2><p>Thả lỏng vai, đặt lại ngón trỏ lên F và J.</p>', [['Chơi tiếp', 'pink', resume], ['Chơi lại', '', () => startLevel(G.i)], ['Rời trận', 'white', () => show(G.endless ? 'home' : 'map')]], 100);
+  modal(`<h2 id="mTitle">${tr('Tạm dừng')}</h2><p>${tr('Thả lỏng vai, đặt lại ngón trỏ lên F và J.')}</p>`, [[tr('Chơi tiếp'), 'pink', resume], [tr('Chơi lại'), '', () => startLevel(G.i)], [tr('Rời trận'), 'white', () => show(G.endless ? 'home' : 'map')]], 100);
 }
 function resume() { closeModal(); if (G) G.paused = false; }
 $('bPause').onclick = pause;
@@ -227,7 +227,7 @@ function updateBoss(dt) {
   if (b.phase === 'enter') b.phase = 'limbs';
   if (b.phase === 'limbs') {
     const on = G.mons.filter(m => m.limb), idle = b.state.map((s, i) => s === 'idle' ? i : -1).filter(i => i >= 0);
-    if (!on.length && !idle.length) { b.phase = 'head'; b.wait = 1; G.warn = 1.4; G.say = 'Kết liễu nó!'; Snd.roar(); hud(); return; }
+    if (!on.length && !idle.length) { b.phase = 'head'; b.wait = 1; G.warn = 1.4; G.say = tr('Kết liễu nó!'); Snd.roar(); hud(); return; }
     if (idle.length && on.length < G.d.max) {
       const taken = new Set(on.map(m => tokId(m.text[m.pos] || m.text[0]))); let text; for (let k = 0; k < 40 && !text; k++) { const t = limbText(b.lv, S.lang, S.diff); if (!taken.has(tokId(t[0]))) text = t; }
       if (text) { const i = pick(idle); b.state[i] = 'on'; const m = { id: G.id++, limb: true, i, text, pos: 0, p: 0, t: Math.random() * 6, hurt: 0 }; setLimit(m); G.mons.push(m); b.wait = remain(m) / G.cps * .6 + READ; }
@@ -238,7 +238,7 @@ function updateBoss(dt) {
 }
 function chop(m) {
   const b = G.boss, [x, y] = limbTip(m), [ax, ay] = limbRoot(m.i); b.state[m.i] = 'dead'; b.hp--; b.hurt = .35; G.mons = G.mons.filter(q => q !== m); if (G.target === m) G.target = null;
-  for (let k = 0; k < 4; k++) burst(x + (ax - x) * k / 3, y + (ay - y) * k / 3, b.c, 9); Snd.chop(); G.shake = .3; const pts = Math.round(200 * (1 + S.diff * .5)); G.score += pts; G.fx.push({ k: 'txt', s: 'Phập! +' + pts, x, y: y - 40, t: 0, c: '#2b1a5a' });
+  for (let k = 0; k < 4; k++) burst(x + (ax - x) * k / 3, y + (ay - y) * k / 3, b.c, 9); Snd.chop(); G.shake = .3; const pts = Math.round(200 * (1 + S.diff * .5)); G.score += pts; G.fx.push({ k: 'txt', s: tr('Phập!') + ' +' + pts, x, y: y - 40, t: 0, c: '#2b1a5a' });
 }
 const laneY = m => m.limb ? limbTip(m)[1] : m.boss ? bossY() : area.top + (area.bot - area.top) * (m.lane + 1) / Math.max(2, G.d.max) - 6;
 const monR = m => { const h = (area.bot - area.top) / Math.max(2, G.d.max); return m.limb ? 16 : m.boss ? bossR() : Math.min(50, Math.max(19, h * .31)) * (m.mini ? .7 : 1); };
@@ -264,16 +264,16 @@ function wrong(m, k) {
   G.miss++; G.combo = 0; G.charge = Math.max(0, G.charge - 4); Snd.wrong(); KB.game.bad(k.code); const v = m || G.mons.reduce((a, b) => a.p > b.p ? a : b);
   if (m) stat(m.text[m.pos].ch, false); v.p = Math.min(.99, v.p + G.d.pen * (v.boss ? .4 : 1)); v.bad = .25;
   if (G.d.reset && m && !m.boss) m.pos = 0;
-  G.fx.push({ k: 'txt', s: 'Trượt!', x: monX(v), y: laneY(v) + 38, t: 0, c: '#e8225f' }); hud();
+  G.fx.push({ k: 'txt', s: tr('Trượt!'), x: monX(v), y: laneY(v) + 38, t: 0, c: '#e8225f' }); hud();
 }
 function burst(x, y, c, n = 18) { if (calm) n = 5; for (let i = 0; i < n; i++) { const a = Math.random() * TAU, s = rnd(90, 380); G.fx.push({ k: 'bit', x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 130, r: rnd(4, 11), c: pick([...c, '#ffd23f', '#fff']), t: 0, star: Math.random() < .4 }); } }
 function kill(m) {
   const x = monX(m), y = laneY(m), r = monR(m); burst(x, y - r, monCol(m), m.boss ? 90 : 18); Snd.kill(G.combo / 8 | 0);
   G.mons = G.mons.filter(q => q !== m); if (G.target === m) G.target = null; G.kills++; const pts = Math.round((m.boss ? 1500 : 40 + m.text.length * 10) * (1 + S.diff * .5)); G.score += pts;
-  G.fx.push({ k: 'txt', s: pick(['Bùm!', 'Chíu!', 'Tuyệt!', 'Bụp!', 'Ngon!']) + ' +' + pts, x, y: y - r * 2, t: 0, c: '#2b1a5a' });
+  G.fx.push({ k: 'txt', s: tr(pick(['Bùm!', 'Chíu!', 'Tuyệt!', 'Bụp!', 'Ngon!'])) + ' +' + pts, x, y: y - r * 2, t: 0, c: '#2b1a5a' });
   if (m.boss) { G.boss = null; G.shake = 1; Snd.bomb(); if (G.endless) { G.bossAt = G.kills + 20; G.lv.w = (G.lv.w + 1) % 5; setScene(G.lv.w); paintBg(); G.gap = 1.5; } }
   if (G.endless && G.kills >= G.bossAt && !G.boss) G.bossDue = true;
-  if (G.endless && G.kills % 10 === 0) { G.cps *= 1.07; G.fx.push({ k: 'txt', s: 'Nhanh hơn nữa!', x: W / 2, y: area.top + 60, t: -.6, c: '#e8225f', big: 1 }); }
+  if (G.endless && G.kills % 10 === 0) { G.cps *= 1.07; G.fx.push({ k: 'txt', s: tr('Nhanh hơn nữa!'), x: W / 2, y: area.top + 60, t: -.6, c: '#e8225f', big: 1 }); }
 }
 function hitBoss(m) {
   G.boss.hp--; G.boss.hurt = .4; if (++m.bi >= m.texts.length) return kill(m);
@@ -297,11 +297,11 @@ function bite(m) {
 const heroR = () => Math.min(58, (area.bot - area.top) * .15);
 const heroY = () => area.top + (area.bot - area.top) * .72;
 function hud() {
-  if (!G) return; $('lives').innerHTML = [1, 2, 3].map(i => icon('heart', i <= G.lives ? '' : 'gone')).join(''); $('lives').setAttribute('aria-label', `Còn ${G.lives} mạng`);
+  if (!G) return; $('lives').innerHTML = [1, 2, 3].map(i => icon('heart', i <= G.lives ? '' : 'gone')).join(''); $('lives').setAttribute('aria-label', tt`Còn ${G.lives} mạng`);
   $('score').textContent = nf(G.score); const b = G.boss, p = $('prog'); p.classList.toggle('boss', !!b);
   const alive = G.mons.filter(m => !m.mini).length;
   p.firstElementChild.style.width = (b ? 100 * b.hp / b.max : G.endless ? 10 * (G.kills % 10) : 100 * (1 - (G.left + alive) / G.total)) + '%';
-  p.lastElementChild.textContent = b ? b.name + (b.phase === 'head' ? ': kết liễu nó!' : `: còn ${b.state.filter(x => x !== 'dead').length} ${LIMB[b.kind]}`) : G.endless ? `Đã hạ ${G.kills} quái` + (G.bossDue ? ', trùm sắp tới!' : '') : `Còn ${G.left + alive} quái` + (G.lv.boss ? ' rồi tới trùm' : '');
+  p.lastElementChild.textContent = b ? b.phase === 'head' ? tt`${b.name}: kết liễu nó!` : tt`${b.name}: còn ${b.state.filter(x => x !== 'dead').length} ${LIMB[b.kind]}` : G.endless ? G.bossDue ? tt`Đã hạ ${G.kills} quái, trùm sắp tới!` : tt`Đã hạ ${G.kills} quái` : G.lv.boss ? tt`Còn ${G.left + alive} quái rồi tới trùm` : tt`Còn ${G.left + alive} quái`;
   $('bomb').querySelector('b').style.width = G.charge / 45 * 100 + '%'; $('bomb').classList.toggle('rdy', G.charge >= 45);
 }
 function nextKey() { // phím gợi ý: mục tiêu hiện tại, hoặc quái gần nhất
@@ -323,10 +323,10 @@ function end(win) {
   save(); win ? Snd.win() : Snd.lose();
   setTimeout(() => {
     if (G !== q) return; if (win) for (let i = 0; i < st; i++) setTimeout(() => G === q && Snd.star(i), 250 + i * 250);
-    const title = q.endless ? (rec ? 'Kỷ lục mới!' : 'Hết mạng rồi!') : win ? (q.lv.final ? 'Bạn đã cứu cả thiên hà!' : pick(['Sạch bóng quái!', 'Quá đỉnh!', 'Thắng rồi!'])) : 'Quái thắng mất rồi!';
-    const again = ['Chơi lại', win ? 'white' : 'pink', () => startLevel(q.i)], back = [q.endless ? 'Về nhà' : 'Bản đồ', 'white', () => show(q.endless ? 'home' : 'map')];
-    modal(`<h2 id="mTitle">${title}</h2>${q.endless ? '' : starsHtml(st)}<div class="nums"><div><b>${nf(q.score)}</b>điểm</div><div><b>${nf(wpm)}</b>từ/phút</div><div><b>${nf(acc * 100)}%</b>chính xác</div><div><b>${q.maxCombo}</b>combo dài nhất</div></div>${win || q.endless ? '' : '<p>Gõ chậm mà đúng sẽ nhanh hơn gõ vội mà sai. Thử lại nhé!</p>'}${weakHtml(weakKeys(q.keys))}`,
-      win && q.i < LEVELS.length - 1 && !q.endless ? [['Màn tiếp', 'pink', () => startLevel(q.i + 1)], again, back] : [again, back], 700);
+    const title = q.endless ? (rec ? tr('Kỷ lục mới!') : tr('Hết mạng rồi!')) : win ? (q.lv.final ? tr('Bạn đã cứu cả thiên hà!') : tr(pick(['Sạch bóng quái!', 'Quá đỉnh!', 'Thắng rồi!']))) : tr('Quái thắng mất rồi!');
+    const again = [tr('Chơi lại'), win ? 'white' : 'pink', () => startLevel(q.i)], back = [q.endless ? tr('Về nhà') : tr('Bản đồ'), 'white', () => show(q.endless ? 'home' : 'map')];
+    modal(`<h2 id="mTitle">${title}</h2>${q.endless ? '' : starsHtml(st)}<div class="nums"><div><b>${nf(q.score)}</b>${tr('điểm')}</div><div><b>${nf(wpm)}</b>${tr('từ/phút')}</div><div><b>${nf(acc * 100)}%</b>${tr('chính xác')}</div><div><b>${q.maxCombo}</b>${tr('combo dài nhất')}</div></div>${win || q.endless ? '' : '<p>' + tr('Gõ chậm mà đúng sẽ nhanh hơn gõ vội mà sai. Thử lại nhé!') + '</p>'}${weakHtml(weakKeys(q.keys))}`,
+      win && q.i < LEVELS.length - 1 && !q.endless ? [[tr('Màn tiếp'), 'pink', () => startLevel(q.i + 1)], again, back] : [again, back], 700);
     document.querySelectorAll('.card .stars svg').forEach((s, i) => s.style.animationDelay = .25 + i * .25 + 's');
   }, win ? 900 : 700);
 }
@@ -379,7 +379,7 @@ function drawBossScene() {
   G.mons.filter(m => m.limb).sort((a, c) => (a === G.target) - (c === G.target)).forEach(m => limb(m.i, ...limbTip(m), m.hurt > 0));
 }
 function drawHome(dt) {
-  const wide = W > 900, y = wide ? H - 158 : H - 196, r = Math.min(66, Math.max(30, Math.min(W * .046, H * .075))), hx = wide ? 175 : W * .24, hr = wide ? r * 1.22 : r * 1.12;
+  const wide = W > 1060, y = wide ? H - 158 : H - 196, r = Math.min(66, Math.max(30, Math.min(W * .046, H * .075))), hx = wide ? 175 : W * .24, hr = wide ? r * 1.22 : r * 1.12;
   demo ||= { t: -1.2 }; demo.t += dt; if (demo.t > 2.6) demo.t = 0; const h = HEROES[S.hero], cast = demo.t < 0 ? 0 : Math.max(0, 1 - demo.t * 3.2), by = wide ? H * .93 : y;
   if (wide) bossArt(g, bossOf(0), W * .86, by + 4, Math.min(W * .1, H * .19), 8, clock);
   const n = wide ? 4 : 2, px = i => W * (wide ? .345 + i * .115 : .58 + i * .25) + Math.sin(clock * .8 + i * 2) * 8, hit = demo.t > h.dur && demo.t < h.dur + .3;
@@ -393,7 +393,7 @@ function frame(now) {
   if (G && !G.paused && !G.over) update(dt);
   g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(bg, 0, 0); g.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (G?.shake > 0) { G.shake -= dt; if (!calm) g.translate(rnd(-9, 9) * G.shake * 2, rnd(-9, 9) * G.shake * 2); }
-  if (themeId() !== 'ocean') for (let i = 0; i < 4; i++) { const s = .7 + i % 3 * .3; cloud(g, ((i * .31 * W + clock * (calm ? 0 : 9 + i * 4)) % (W + 240)) - 160, H * (.07 + i % 3 * .085) + 20, s, scene > 2 || themeId() === 'halloween' ? '#ffffff70' : '#ffffffd9'); }
+  if (!['ocean', 'forest'].includes(themeId())) for (let i = 0; i < 4; i++) { const s = .7 + i % 3 * .3; cloud(g, ((i * .31 * W + clock * (calm ? 0 : 9 + i * 4)) % (W + 240)) - 160, H * (.07 + i % 3 * .085) + 20, s, scene > 2 || themeId() === 'halloween' ? '#ffffff70' : '#ffffffd9'); }
   ambient(g, W, H, calm ? 1 : clock, themeId());
   if (screen === 'home') drawHome(dt); else if (G) drawGame(dt);
 }
@@ -401,12 +401,12 @@ function frame(now) {
 /* ---------- Bài học đặt tay ---------- */
 function renderLessons() {
   const weak = weakKeys(S.keys), chips = l => `<span class="ks">${l.map(c => `<i style="--f:${FINGERS[FINGER_OF[CHAR[c].code]].color}">${esc(c)}</i>`).join('')}</span>`;
-  $('lessons').innerHTML = LESSONS.map((l, i) => `<button class="les" data-i="${i}"><span>${i + 1}. ${l.name}</span>${chips([...l.set])}<small>${S.lessons[i] ? `Tốt nhất: ${S.lessons[i]}% chính xác` : 'Chưa học'}</small></button>`).join('')
-    + (weak.length >= 2 ? `<button class="les" data-i="-1"><span>Luyện phím hay sai của bạn</span>${chips(weak)}<small>Tự cập nhật theo các trận đã chơi</small></button>` : '');
+  $('lessons').innerHTML = LESSONS.map((l, i) => `<button class="les" data-i="${i}"><span>${i + 1}. ${l.name}</span>${chips([...l.set])}<small>${S.lessons[i] ? tt`Tốt nhất: ${S.lessons[i]}% chính xác` : tr('Chưa học')}</small></button>`).join('')
+    + (weak.length >= 2 ? `<button class="les" data-i="-1"><span>${tr('Luyện phím hay sai của bạn')}</span>${chips(weak)}<small>${tr('Tự cập nhật theo các trận đã chơi')}</small></button>` : '');
 }
 $('lessons').onclick = e => { const b = e.target.closest('.les'); if (b) { Snd.click(); startLesson(+b.dataset.i); } };
 function startLesson(i) {
-  const l = i < 0 ? { name: 'Luyện phím hay sai', set: weakKeys(S.keys).join(''), n: 30, text: 'Gõ thật chậm và đúng ngón. Tốc độ sẽ tự đến sau.' } : LESSONS[i];
+  const l = i < 0 ? { name: tr('Luyện phím hay sai'), set: weakKeys(S.keys).join(''), n: 30, text: tr('Gõ thật chậm và đúng ngón. Tốc độ sẽ tự đến sau.') } : LESSONS[i];
   show('lesson'); const set = [...l.set]; let seq = '', prev = '';
   while (seq.length < l.n) { let c = seq.length < set.length ? set[seq.length] : pick(set); if (c === prev && Math.random() < .7) continue; if (l.space && seq.length % 6 === 5) c = ' '; seq += prev = c; }
   L = { i, l, seq: toks(seq), pos: 0, miss: 0, keys: {}, t0: 0 }; $('lsName').textContent = l.name; $('lsText').textContent = l.text;
@@ -414,8 +414,8 @@ function startLesson(i) {
   document.activeElement?.blur();
 }
 function drawStrip() {
-  const n = innerWidth < 640 ? 2 : 6, a = L.pos - n; $('strip').innerHTML = Array.from({ length: n * 2 + 1 }, (_, i) => { const t = L.seq[a + i], c = a + i < L.pos ? 'done' : a + i === L.pos ? 'cur' : ''; return `<span class="${c}" style="${t ? '' : 'visibility:hidden'}">${t ? t.ch === ' ' ? '<small style="font-size:14px">cách</small>' : esc(t.ch) : ''}</span>`; }).join('');
-  const names = fingersFor(KB.lesson.next(L.seq[L.pos])); $('lsHint').textContent = names.length ? `Dùng ngón ${names[0]}${names[1] ? `, giữ Shift bằng ngón ${names[1]}` : ''} (${L.pos + 1}/${L.seq.length})` : '';
+  const n = innerWidth < 640 ? 2 : 6, a = L.pos - n; $('strip').innerHTML = Array.from({ length: n * 2 + 1 }, (_, i) => { const t = L.seq[a + i], c = a + i < L.pos ? 'done' : a + i === L.pos ? 'cur' : ''; return `<span class="${c}" style="${t ? '' : 'visibility:hidden'}">${t ? t.ch === ' ' ? `<small style="font-size:14px">${tr('cách')}</small>` : esc(t.ch) : ''}</span>`; }).join('');
+  const names = fingersFor(KB.lesson.next(L.seq[L.pos])); $('lsHint').textContent = !names.length ? '' : names[1] ? tt`Dùng ngón ${names[0]}, giữ Shift bằng ngón ${names[1]} (${L.pos + 1}/${L.seq.length})` : tt`Dùng ngón ${names[0]} (${L.pos + 1}/${L.seq.length})`;
 }
 function lessonKey(k) {
   if (k.code === 'Escape') return show('learn'); if (!k.ch || !L || L.pos >= L.seq.length) return; const t = L.seq[L.pos]; L.t0 ||= performance.now();
@@ -423,13 +423,13 @@ function lessonKey(k) {
   if (!matches(t, k)) { L.miss++; s.e++; track(t.ch, false); Snd.wrong(); KB.lesson.bad(k.code); const c = $('strip').querySelector('.cur'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); return; }
   track(t.ch, true); Snd.key(L.pos); L.pos++; drawStrip(); if (L.pos < L.seq.length) return;
   const q = L, acc = Math.round(100 * q.seq.length / (q.seq.length + q.miss)), wpm = (q.seq.length - 1) / 5 / ((performance.now() - q.t0) / 60000), ok = acc >= 90; if (q.i >= 0) S.lessons[q.i] = Math.max(acc, S.lessons[q.i] || 0); save(); ok ? Snd.win() : Snd.ready();
-  const next = q.i >= 0 && q.i < LESSONS.length - 1 ? ['Bài tiếp', 'pink', () => startLesson(q.i + 1)] : ['Ra trận diệt quái', 'pink', () => show('map')], again = ['Luyện lại', '', () => startLesson(q.i)];
-  modal(`<h2 id="mTitle">${ok ? 'Ngón tay siêu dẻo!' : 'Gần được rồi!'}</h2><div class="nums"><div><b>${acc}%</b>chính xác</div><div><b>${nf(wpm)}</b>từ/phút</div></div>${ok ? '' : '<p>Cần 90% chính xác. Gõ chậm lại một chút nhé.</p>'}${weakHtml(weakKeys(q.keys))}`, [...(ok ? [next, again] : [again, next]), ['Danh sách bài', 'white', () => show('learn')]], 500);
+  const next = q.i >= 0 && q.i < LESSONS.length - 1 ? [tr('Bài tiếp'), 'pink', () => startLesson(q.i + 1)] : [tr('Ra trận diệt quái'), 'pink', () => show('map')], again = [tr('Luyện lại'), '', () => startLesson(q.i)];
+  modal(`<h2 id="mTitle">${ok ? tr('Ngón tay siêu dẻo!') : tr('Gần được rồi!')}</h2><div class="nums"><div><b>${acc}%</b>${tr('chính xác')}</div><div><b>${nf(wpm)}</b>${tr('từ/phút')}</div></div>${ok ? '' : '<p>' + tr('Cần 90% chính xác. Gõ chậm lại một chút nhé.') + '</p>'}${weakHtml(weakKeys(q.keys))}`, [...(ok ? [next, again] : [again, next]), [tr('Danh sách bài'), 'white', () => show('learn')]], 500);
 }
 
 /* ---------- Đo tốc độ ---------- */
 function newTest() {
-  seg($('durs'), [[30, '30 giây'], [60, '1 phút'], [120, '2 phút']], S.dur, v => { S.dur = v; save(); newTest(); }); langSeg(newTest);
+  seg($('durs'), [[30, tr('30 giây')], [60, tr('1 phút')], [120, tr('2 phút')]], S.dur, v => { S.dur = v; save(); newTest(); }); langSeg(newTest);
   const ws = []; const src = pool(S.lang, ALL).filter(w => w.length < 10); while (ws.length < S.dur * 4) { const w = pick(src); if (w !== ws[ws.length - 1]) ws.push(w); }
   const text = ws.join(' '); T = { text, pos: 0, st: [], hits: 0, miss: 0, t0: 0, keys: {}, log: [], dur: S.dur };
   $('wordsIn').innerHTML = ws.map(w => `<span class="w">${[...w].map(c => `<span>${c}</span>`).join('')}<span> </span></span>`).join(''); $('wordsIn').style.transform = '';
@@ -451,11 +451,13 @@ function tickTest() {
 }
 function endTest() {
   const q = T; q.done = true; clearInterval(q.iv); const s = Math.min(q.dur, (performance.now() - q.t0) / 1000), wpm = Math.round(tWpm(s)), acc = q.hits / Math.max(1, q.hits + q.miss), key = S.lang + q.dur, old = S.best[key] || 0, rec = wpm > old; if (rec) S.best[key] = wpm; save(); Snd.win();
-  const rank = wpm < 15 ? 'Rùa con tập gõ' : wpm < 30 ? 'Thỏ chăm chỉ' : wpm < 45 ? 'Cáo nhanh tay' : wpm < 65 ? 'Báo săn bàn phím' : wpm < 90 ? 'Rồng gõ lửa' : 'Thần gõ phím', df = wpm < 15 ? 0 : wpm < 26 ? 1 : wpm < 40 ? 2 : 3;
+  const rank = wpm < 15 ? tr('Rùa con tập gõ') : wpm < 30 ? tr('Thỏ chăm chỉ') : wpm < 45 ? tr('Cáo nhanh tay') : wpm < 65 ? tr('Báo săn bàn phím') : wpm < 90 ? tr('Rồng gõ lửa') : tr('Thần gõ phím'), df = wpm < 15 ? 0 : wpm < 26 ? 1 : wpm < 40 ? 2 : 3;
   const L0 = q.log, mx = Math.max(10, ...L0.map(p => p[1])) * 1.15, pt = L0.map(([x, y]) => [34 + x / q.dur * 460, 104 - y / mx * 92]);
-  const chart = pt.length > 2 ? `<svg class="chart" viewBox="0 0 500 130" role="img" aria-label="Tốc độ theo thời gian"><path d="M34 104H494" stroke="#2b1a5a" stroke-width="2"/><path d="M${pt[0][0]} 104L${pt.map(p => p.map(v => v.toFixed(1)).join(' ')).join('L')}L${pt.at(-1)[0]} 104Z" fill="#ffd6e3"/><path d="M${pt.map(p => p.map(v => v.toFixed(1)).join(' ')).join('L')}" fill="none" stroke="#e8225f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><g font-size="15" fill="#2b1a5a"><text x="28" y="108" text-anchor="end">0</text><text x="28" y="20" text-anchor="end">${nf(mx * 84 / 92)}</text><text x="34" y="125">0 giây</text><text x="494" y="125" text-anchor="end">${q.dur} giây</text></g></svg>` : '';
-  modal(`<h2 id="mTitle">${rank}</h2><div class="nums"><div><b>${wpm}</b>từ/phút</div><div><b>${nf(acc * 100)}%</b>chính xác</div><div><b>${nf(wpm * 5)}</b>ký tự/phút</div></div><p>${rec ? 'Kỷ lục mới của bạn!' : `Kỷ lục của bạn: ${old} từ/phút`}</p>${chart}${weakHtml(weakKeys(q.keys))}<p style="margin-top:10px">Độ khó hợp với bạn: ${DIFFS[df].name}</p>`,
-    [['Diệt quái ở mức ' + DIFFS[df].name, 'pink', () => { S.diff = df; save(); show('map'); }], ['Đo lại', '', () => { closeModal(); newTest(); }], ['Về nhà', 'white', () => show('home')]], 1200);
+  const chart = pt.length > 2 ? `<svg class="chart" viewBox="0 0 500 130" role="img" aria-label="${tr('Tốc độ theo thời gian')}"><path d="M34 104H494" stroke="#2b1a5a" stroke-width="2"/><path d="M${pt[0][0]} 104L${pt.map(p => p.map(v => v.toFixed(1)).join(' ')).join('L')}L${pt.at(-1)[0]} 104Z" fill="#ffd6e3"/><path d="M${pt.map(p => p.map(v => v.toFixed(1)).join(' ')).join('L')}" fill="none" stroke="#e8225f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><g font-size="15" fill="#2b1a5a"><text x="28" y="108" text-anchor="end">0</text><text x="28" y="20" text-anchor="end">${nf(mx * 84 / 92)}</text><text x="34" y="125">${tt`${0} giây`}</text><text x="494" y="125" text-anchor="end">${tt`${q.dur} giây`}</text></g></svg>` : '';
+  modal(`<h2 id="mTitle">${rank}</h2><div class="nums"><div><b>${wpm}</b>${tr('từ/phút')}</div><div><b>${nf(acc * 100)}%</b>${tr('chính xác')}</div><div><b>${nf(wpm * 5)}</b>${tr('ký tự/phút')}</div></div><p>${rec ? tr('Kỷ lục mới của bạn!') : tt`Kỷ lục của bạn: ${old} từ/phút`}</p>${chart}${weakHtml(weakKeys(q.keys))}<p style="margin-top:10px">${tt`Độ khó hợp với bạn: ${DIFFS[df].name}`}</p>`,
+    [[tt`Diệt quái ở mức ${DIFFS[df].name}`, 'pink', () => { S.diff = df; save(); show('map'); }], [tr('Đo lại'), '', () => { closeModal(); newTest(); }], [tr('Về nhà'), 'white', () => show('home')]], 1200);
 }
 
-audioBtns(); show('home'); requestAnimationFrame(frame);
+function langBtn() { $('bLang').querySelectorAll('span').forEach(e => e.classList.toggle('on', e.dataset.l === UI)); }
+$('bLang').onclick = e => { e.currentTarget.blur(); Snd.click(); S.ui = S.lang = UI === 'vi' ? 'en' : 'vi'; save(); setUI(S.ui); langBtn(); screen === 'lesson' && L ? startLesson(L.i) : show(screen); };
+localizeStatic(); setUI(S.ui); langBtn(); audioBtns(); show('home'); requestAnimationFrame(frame);
