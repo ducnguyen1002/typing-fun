@@ -75,39 +75,33 @@ const SENTENCES = {
 };
 
 const HOME = 'asdfghjkl', TOP = HOME + 'qwertyuiop', ALL = TOP + 'zxcvbnm';
-const WORLDS = [
-  { name: 'Đồng cỏ Phím Mốc', keys: 'Hàng phím giữa', color: '#3ccf6e' },
-  { name: 'Rừng Kẹo Ngọt', keys: 'Hàng phím trên', color: '#ff6fae' },
-  { name: 'Vịnh Bong Bóng', keys: 'Hàng phím dưới', color: '#16b9e0' },
-  { name: 'Lâu đài Dung Nham', keys: 'Shift và phím số', color: '#ff7a2f' },
-  { name: 'Thiên hà Tổ Hợp', keys: 'Ctrl, Alt và câu dài', color: '#ab8cff' },
-];
-// kind: keys (1 phím) | mash (2–3 phím) | words | caps | nums | mixed | combo | punct ; boss: tên trùm
+const WORLD_KEYS = ['Hàng phím giữa', 'Hàng phím trên', 'Hàng phím dưới', 'Shift và phím số', 'Ctrl, Alt và câu dài'];
+// kind: keys (1 phím) | mash (2–3 phím) | words | caps | nums | mixed | combo | punct ; boss: màn đánh trùm (tên trùm nằm trong themes.js)
 const LEVELS = [
   { w: 0, name: 'Bốn phím đầu tiên', kind: 'keys', set: 'fjdk', tip: 'Ngón trỏ ở F và J, ngón giữa ở D và K.' },
   { w: 0, name: 'Trọn hàng giữa', kind: 'mash', set: HOME + ';', tip: 'Gõ xong đưa ngón về lại A S D F và J K L ;' },
-  { w: 0, name: 'Vua Slime', kind: 'words', set: HOME, boss: 'Vua Slime', tip: 'Trùm có nhiều lớp giáp, mỗi cụm từ phá một lớp.' },
+  { w: 0, kind: 'words', set: HOME, boss: true, tip: 'Giữ nhịp đều, đừng cố gõ quá nhanh.' },
   { w: 1, name: 'Với lên E R U I', kind: 'mash', set: HOME + 'erui', focus: 'erui', tip: 'Ngón giữa với lên E và I, ngón trỏ lên R và U.' },
   { w: 1, name: 'Hàng trên đầy đủ', kind: 'words', set: TOP, focus: 'qwtyop', tip: 'Q W dùng ngón út và áp út trái, O P dùng áp út và út phải.' },
-  { w: 1, name: 'Mắt Kẹo Khổng Lồ', kind: 'words', set: TOP, boss: 'Mắt Kẹo Khổng Lồ', tip: 'Giữ cổ tay nổi, chỉ ngón tay di chuyển.' },
+  { w: 1, kind: 'words', set: TOP, boss: true, tip: 'Giữ cổ tay nổi, chỉ ngón tay di chuyển.' },
   { w: 2, name: 'Lặn xuống V B N M', kind: 'mash', set: HOME + 'vbnm', focus: 'vbnm', tip: 'V B dùng trỏ trái, N M dùng trỏ phải.' },
   { w: 2, name: 'Cả bảng chữ cái', kind: 'words', set: ALL, focus: 'zxcvbnm', tip: 'Z X C dùng út, áp út và giữa trái.' },
-  { w: 2, name: 'Ma Bong Bóng', kind: 'words', set: ALL, boss: 'Ma Bong Bóng', tip: 'Ma ở độ khó cao biết giấu chữ, hãy nhớ nhanh!' },
+  { w: 2, kind: 'words', set: ALL, boss: true, tip: 'Nhìn trước phím kế tiếp trong lúc gõ phím hiện tại.' },
   { w: 3, name: 'Chữ hoa nổi lửa', kind: 'caps', set: ALL, tip: 'Chữ bên trái thì giữ Shift phải, và ngược lại.' },
   { w: 3, name: 'Mưa số', kind: 'nums', set: ALL, tip: '4 5 dùng trỏ trái, 6 7 dùng trỏ phải.' },
-  { w: 3, name: 'Gai Dung Nham', kind: 'mixed', set: ALL, boss: 'Gai Dung Nham', tip: 'Chữ hoa và số trộn lẫn. Đừng vội mà sai!' },
+  { w: 3, kind: 'mixed', set: ALL, boss: true, tip: 'Chữ hoa và số trộn lẫn. Đừng vội mà sai!' },
   { w: 4, name: 'Tổ hợp bí ẩn', kind: 'combo', set: ALL, tip: 'Giữ Ctrl, Alt hoặc Shift trước, rồi mới bấm chữ.' },
   { w: 4, name: 'Mưa sao dấu câu', kind: 'punct', set: ALL, tip: 'Dấu hỏi và chấm than cần thêm Shift.' },
-  { w: 4, name: 'Dơi Chúa Vũ Trụ', kind: 'mixed', set: ALL, boss: 'Dơi Chúa Vũ Trụ', final: true, tip: 'Trận cuối: gõ nguyên cả câu!' },
+  { w: 4, kind: 'mixed', set: ALL, boss: true, final: true, tip: 'Trận cuối: gõ nguyên cả câu!' },
 ];
 // Tránh Ctrl+N/T/W (trình duyệt giữ), Ctrl+Shift và Alt+Z (phím tắt bộ gõ tiếng Việt)
 const COMBOS = [...'ASDFGKLBCVX'].map(l => combo('Ctrl', l)).concat([...'JKLSGQ'].map(l => combo('Alt', l)), [...'QWERTYUIOPHM'].map(l => combo('Shift', l)));
 
 const DIFFS = [
-  { id: 'de', name: 'Dễ', wpm: 10, react: 3, count: 10, max: 2, boss: 3, pen: 0, bpm: 112, color: '#3ccf6e', desc: 'Khoảng 10 từ/phút. Gõ sai không bị phạt.' },
-  { id: 'vua', name: 'Vừa', wpm: 21, react: 2, count: 15, max: 3, boss: 4, pen: .05, bpm: 124, color: '#1fb6ff', desc: 'Khoảng 21 từ/phút. Gõ sai, quái nhích tới.' },
-  { id: 'kho', name: 'Khó', wpm: 38, react: 1.3, count: 20, max: 4, boss: 5, pen: .09, bpm: 138, color: '#ff8a1f', desc: 'Khoảng 38 từ/phút. Ma biết giấu chữ, gõ sai quái lao tới.' },
-  { id: 'sieu', name: 'Siêu khó', wpm: 62, react: .9, count: 26, max: 5, boss: 6, pen: .1, reset: true, bpm: 154, color: '#ff3d77', desc: 'Khoảng 62 từ/phút. Gõ sai một phím là gõ lại cả từ.' },
+  { id: 'de', name: 'Dễ', wpm: 10, react: 3, count: 10, max: 2, limbs: 4, head: 2, pen: 0, bpm: 112, color: '#3ccf6e', desc: 'Khoảng 10 từ/phút. Gõ sai chỉ mất combo.' },
+  { id: 'vua', name: 'Vừa', wpm: 18, react: 2.4, count: 15, max: 3, limbs: 5, head: 2, pen: .05, bpm: 124, color: '#1fb6ff', desc: 'Khoảng 18 từ/phút. Gõ sai, quái nhích tới.' },
+  { id: 'kho', name: 'Khó', wpm: 29, react: 1.9, count: 20, max: 4, limbs: 6, head: 3, pen: .07, bpm: 138, color: '#ff8a1f', desc: 'Khoảng 29 từ/phút. Ma biết giấu chữ, gõ sai quái lao tới.' },
+  { id: 'sieu', name: 'Siêu khó', wpm: 42, react: 1.5, count: 24, max: 4, limbs: 8, head: 3, pen: .05, reset: true, bpm: 154, color: '#ff3d77', desc: 'Khoảng 42 từ/phút. Gõ sai một phím là gõ lại cả từ.' },
 ];
 
 const LESSONS = [
@@ -160,4 +154,13 @@ function bossTexts(lv, lang, n) {
     const ws = Array.from({ length: i < 2 ? 2 : 3 }, () => makeText({ ...lv, focus: '' }, lang, 1, 7).map(t => t.ch).join(''));
     return toks(ws.join(' '));
   });
+}
+/* Chuỗi phím cho một chi của trùm: gõ đúng thứ tự mới chặt được */
+function limbText(lv, lang, diff) {
+  if (Math.random() < .35) { const t = makeText({ ...lv, focus: '', kind: lv.kind === 'keys' ? 'mash' : lv.kind }, lang, 1, 5 + diff); if (t.length > 2) return t; }
+  const n = 3 + (diff > 0) + (diff > 2), out = []; let prev = '';
+  while (out.length < n) { const c = pick([...lv.set]); if (c === prev) continue; prev = c; out.push(tok(c)); }
+  if (lv.final && Math.random() < .5) out[out.length - 1] = pick(COMBOS);
+  else if (lv.w > 2 && Math.random() < .5) out[1] = tok(out[1].ch.toUpperCase());
+  return out;
 }

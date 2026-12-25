@@ -26,7 +26,7 @@ h2{font-size:clamp(28px,4vw,42px);line-height:1.05;font-weight:800}
 body[data-s=game] #top{display:none}
 body[data-s=home] #bBack{visibility:hidden}
 .scr{position:fixed;inset:0;z-index:2}
-#home{display:flex;flex-direction:column;align-items:center;padding:clamp(56px,9vh,110px) 16px 0;gap:14px;text-align:center}
+#home{display:flex;flex-direction:column;align-items:center;padding:clamp(62px,7vh,90px) 16px 0;gap:14px;text-align:center}
 .lead{font-size:clamp(18px,2.2vw,23px);font-weight:700;max-width:32em;margin-top:18px;background:#fff;padding:6px 22px;border-radius:99px}
 .row{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
 #home .big{margin:6px 0}
@@ -98,3 +98,18 @@ body[data-s=home] #bBack{visibility:hidden}
 @media(max-width:1000px){#worlds{grid-template-columns:minmax(0,1fr)}.world{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0 6px 10px}.world canvas{display:none}.world h3,.world p{grid-column:1/-1;min-height:0}.lv{margin:4px}}
 @media(max-width:640px){#bomb i,#bomb span{display:none}.pill{padding:0 9px;font-size:18px}#lives svg{width:20px;height:20px}#hud{gap:6px;flex-wrap:wrap}#prog{order:9;flex-basis:100%}.kb{gap:3px;padding:6px}.kb div{gap:3px}.world{grid-template-columns:minmax(0,1fr)}.lv{min-height:52px}#strip span{width:42px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* nút chính */
+#goPlay{position:relative;margin:8px 0 6px;padding:clamp(14px,2.2vh,22px) clamp(34px,6vw,84px) clamp(20px,2.8vh,30px);border-radius:32px;background:linear-gradient(#ff5a3c,#e0124f);color:#fff;border:6px solid #fff;box-shadow:inset 0 -10px 0 #0000002e,0 10px 0 var(--ink),0 0 0 10px #ffd23f;animation:beat .9s infinite alternate ease-in-out}
+#goPlay b{display:block;font-size:clamp(36px,6vw,68px);line-height:1;font-weight:800;letter-spacing:-.01em;text-shadow:0 4px 0 #7a0a2e}
+#goPlay span{display:block;margin-top:8px;font-size:clamp(16px,1.7vw,20px);font-weight:700}
+#goPlay:hover{filter:brightness(1.08)}#goPlay:active{transform:translateY(6px);box-shadow:inset 0 -4px 0 #0000002e,0 4px 0 var(--ink),0 0 0 10px #ffd23f}
+@keyframes beat{to{transform:scale(1.045)}}
+#home{gap:12px}#home h1{font-size:clamp(50px,8.5vw,96px)}#home .lead{margin-top:12px}#home .row{margin-top:6px}
+.row.small .btn{min-height:44px;font-size:16px;padding:4px 18px 7px;border-radius:13px}
+#bTheme{min-height:48px;font-size:17px;padding:4px 16px 8px}body[data-s=home] #bBack{display:none}
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,155px),1fr));gap:12px;margin-top:14px}
+.themes button{padding:0 0 8px;border-radius:18px;overflow:hidden;background:#efeafc;font-weight:700;box-shadow:inset 0 -5px 0 #0000001a}.themes canvas{width:100%;display:block;aspect-ratio:16/10}
+.themes button[aria-pressed=true]{outline:5px solid #e8225f}
+.lv.boss{background:var(--ink);color:#fff;box-shadow:inset 0 -5px 0 #00000059}.lv.boss:not(:disabled):hover{background:#e0124f}.lv.boss:disabled{background:#2b1a5a99}.lv.boss .stars svg:not(.on){fill:#7a6ca6}.lv.boss>svg{fill:#fff}
+.lv .bs{display:flex;gap:6px;align-items:center}.lv .bs svg{width:20px;height:20px;flex:none;fill:#ffd23f}
+@media(max-width:640px){#bTheme{padding:4px 10px 8px;font-size:15px}}
