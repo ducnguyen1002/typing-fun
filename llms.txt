@@ -1,0 +1,21 @@
+# Gõ Là Ghiền!
+
+> Game miễn phí chạy trên trình duyệt để luyện gõ 10 ngón (QWERTY): gõ đúng chữ trên đầu quái vật để diệt chúng. Hỗ trợ tiếng Việt (không dấu) và tiếng Anh.
+
+## Tính năng
+- Diệt quái: 5 thế giới, 15 màn, 4 độ khó (Dễ, Vừa, Khó, Siêu khó), có trùm nhiều xúc tu và chế độ Sinh tồn.
+- Học đặt tay: 10 bài từ hàng phím giữa đến hàng số, mỗi ngón một màu, đạt 90% chính xác để qua bài.
+- Đo tốc độ gõ: kết quả từ/phút (WPM) và độ chính xác sau 30 giây, 1 phút hoặc 2 phút.
+- 6 nhân vật, giao diện theo mùa, nhạc và hiệu ứng âm thanh.
+
+## Hỏi đáp nhanh
+- Gõ Là Ghiền! là gì? Gõ Là Ghiền! là game miễn phí chạy trên trình duyệt, giúp luyện gõ 10 ngón bàn phím QWERTY bằng cách gõ đúng chữ trên đầu quái vật để diệt chúng.
+- Làm sao học cách đặt tay gõ 10 ngón? Vào mục Học đặt tay: mỗi ngón có một màu riêng, bàn phím và hai bàn tay ảo chỉ ngón cần dùng cho từng phím. Đạt 90% chính xác để hoàn thành mỗi bài.
+- Gõ Là Ghiền! có đo tốc độ gõ không? Có. Mục Đo tốc độ cho kết quả từ/phút và độ chính xác sau 30 giây, 1 phút hoặc 2 phút, bằng từ vựng tiếng Việt không dấu hoặc tiếng Anh.
+- Chơi game có cần cài đặt hay đăng ký không? Không. Game miễn phí, chạy ngay trên trình duyệt máy tính có bàn phím, không cần đăng ký.
+
+## Thông tin
+- Trang chính thức: https://typingfun.online/
+- Miễn phí, không cần đăng ký, cần bàn phím vật lý.
+- Ngôn ngữ giao diện: Tiếng Việt, English.
+- Mã nguồn: https://github.com/ducnguyen1002/typing-fun
