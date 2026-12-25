@@ -400,13 +400,33 @@ function frame(now) {
 
 /* ---------- Bài học đặt tay ---------- */
 function renderLessons() {
-  const weak = weakKeys(S.keys), chips = l => `<span class="ks">${l.map(c => `<i style="--f:${FINGERS[FINGER_OF[CHAR[c].code]].color}">${esc(c)}</i>`).join('')}</span>`;
+  renderFingerPick(); const weak = weakKeys(S.keys), chips = l => `<span class="ks">${l.map(c => `<i style="--f:${FINGERS[FINGER_OF[CHAR[c].code]].color}">${esc(c)}</i>`).join('')}</span>`;
   $('lessons').innerHTML = LESSONS.map((l, i) => `<button class="les" data-i="${i}"><span>${i + 1}. ${l.name}</span>${chips([...l.set])}<small>${S.lessons[i] ? tt`Tốt nhất: ${S.lessons[i]}% chính xác` : tr('Chưa học')}</small></button>`).join('')
     + (weak.length >= 2 ? `<button class="les" data-i="-1"><span>${tr('Luyện phím hay sai của bạn')}</span>${chips(weak)}<small>${tr('Tự cập nhật theo các trận đã chơi')}</small></button>` : '');
 }
+/* Luyện theo ngón: chỉ gõ các phím do ngón đã chọn phụ trách */
+const FP = new Set(), FP_PRE = [['Hai ngón trỏ', [3, 4]], ['Hai ngón giữa', [2, 5]], ['Áp út và út', [0, 1, 6, 7]], ['Tay trái', [0, 1, 2, 3]], ['Tay phải', [4, 5, 6, 7]]];
+const fingerKeys = (fs, num) => Object.keys(CODES).filter(c => fs.has(FINGER_OF[c]) && (/^Key/.test(c) || ['Semicolon', 'Comma', 'Period', 'Slash'].includes(c) || (num && /^Digit/.test(c)))).map(c => CODES[c][0]);
+let CUSTOM = null;
+function renderFingerPick() {
+  const keys = fingerKeys(FP, $('fpNum').checked), same = a => a.length === FP.size && a.every(f => FP.has(f));
+  $('fpPre').innerHTML = FP_PRE.map(([n, a], i) => `<button class="btn white" data-p="${i}" aria-pressed="${same(a)}">${tr(n)}</button>`).join('');
+  $('fpBtns').innerHTML = FINGERS.slice(0, 8).map((f, i) => `<button class="fb" data-f="${i}" style="--f:${f.color}" aria-pressed="${FP.has(i)}"><b>${esc(f.name)}</b><small>${fingerKeys(new Set([i]), $('fpNum').checked).map(c => c.toUpperCase()).join(' ')}</small></button>`).join('');
+  $('fpKeys').innerHTML = keys.map(c => `<i style="--f:${FINGERS[FINGER_OF[CHAR[c].code]].color}">${esc(c)}</i>`).join(''); $('fpGo').disabled = keys.length < 2;
+}
+$('fp').onclick = e => {
+  const f = e.target.closest('[data-f]'), p = e.target.closest('[data-p]'), go = e.target.closest('#fpGo');
+  if (f) { Snd.click(); const i = +f.dataset.f; FP.has(i) ? FP.delete(i) : FP.add(i); renderFingerPick(); }
+  else if (p) { Snd.click(); const a = FP_PRE[p.dataset.p][1]; const same = a.length === FP.size && a.every(x => FP.has(x)); FP.clear(); if (!same) a.forEach(x => FP.add(x)); renderFingerPick(); }
+  else if (go && !go.disabled) {
+    Snd.click(); const set = fingerKeys(FP, $('fpNum').checked).join(''), names = [...FP].map(i => FINGERS[i].name).join(', ');
+    CUSTOM = { name: tt`Luyện ngón: ${names}`, set, n: 36, text: tt`Chỉ các phím của ngón ${names}. Gõ chậm, nhìn màn hình, đừng nhìn tay.` }; startLesson(-2);
+  }
+};
+$('fpNum').onchange = renderFingerPick;
 $('lessons').onclick = e => { const b = e.target.closest('.les'); if (b) { Snd.click(); startLesson(+b.dataset.i); } };
 function startLesson(i) {
-  const l = i < 0 ? { name: tr('Luyện phím hay sai'), set: weakKeys(S.keys).join(''), n: 30, text: tr('Gõ thật chậm và đúng ngón. Tốc độ sẽ tự đến sau.') } : LESSONS[i];
+  const l = i === -2 && CUSTOM ? CUSTOM : i < 0 ? { name: tr('Luyện phím hay sai'), set: weakKeys(S.keys).join(''), n: 30, text: tr('Gõ thật chậm và đúng ngón. Tốc độ sẽ tự đến sau.') } : LESSONS[i];
   show('lesson'); const set = [...l.set]; let seq = '', prev = '';
   while (seq.length < l.n) { let c = seq.length < set.length ? set[seq.length] : pick(set); if (c === prev && Math.random() < .7) continue; if (l.space && seq.length % 6 === 5) c = ' '; seq += prev = c; }
   L = { i, l, seq: toks(seq), pos: 0, miss: 0, keys: {}, t0: 0 }; $('lsName').textContent = l.name; $('lsText').textContent = l.text;
@@ -460,4 +480,4 @@ function endTest() {
 
 function langBtn() { $('bLang').querySelectorAll('span').forEach(e => e.classList.toggle('on', e.dataset.l === UI)); }
 $('bLang').onclick = e => { e.currentTarget.blur(); Snd.click(); S.ui = S.lang = UI === 'vi' ? 'en' : 'vi'; save(); setUI(S.ui); langBtn(); screen === 'lesson' && L ? startLesson(L.i) : show(screen); };
-localizeStatic(); setUI(S.ui); langBtn(); audioBtns(); show('home'); requestAnimationFrame(frame);
+localizeStatic(); setUI(S.ui); langBtn(); audioBtns(); { const m = new URLSearchParams(location.search).get('m'); show(['learn', 'test', 'map'].includes(m) ? m : 'home'); } requestAnimationFrame(frame);

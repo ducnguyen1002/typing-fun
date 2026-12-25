@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://typingfun.online/</loc><changefreq>monthly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://typingfun.online/</loc><lastmod>2026-12-25</lastmod><changefreq>monthly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://typingfun.online/game-luyen-go/</loc><lastmod>2026-12-25</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://typingfun.online/hoc-dat-tay-10-ngon/</loc><lastmod>2026-12-25</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://typingfun.online/do-toc-do-go-phim/</loc><lastmod>2026-12-25</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://typingfun.online/cach-luyen-go-10-ngon-nhanh/</loc><lastmod>2026-12-25</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://typingfun.online/bao-nhieu-tu-phut-la-go-nhanh/</loc><lastmod>2026-12-25</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
 </urlset>

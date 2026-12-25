@@ -272,6 +272,24 @@ Cây Đào Thành Tinh|Haunted Peach Tree
 Nhện Pháo Đỏ|Firecracker Spider
 Bạch Tuộc Thần Tài|Fortune Octopus
 Niên Thú Nhiều Đầu|Many-Headed Nian
+Luyện theo ngón|Practise by finger
+Chọn một hoặc nhiều ngón. Game chỉ cho gõ những phím do các ngón đó phụ trách.|Pick one or more fingers. You only type the keys those fingers are responsible for.
+Chọn ngón để luyện|Choose fingers to practise
+Thêm hàng số|Add the number row
+Bắt đầu luyện|Start practising
+Các bài học theo thứ tự|Lessons in order
+Hai ngón trỏ|Both index fingers
+Hai ngón giữa|Both middle fingers
+Áp út và út|Ring and pinky fingers
+Tay trái|Left hand
+Tay phải|Right hand
+Luyện ngón: {}|Finger practice: {}
+Chỉ các phím của ngón {}. Gõ chậm, nhìn màn hình, đừng nhìn tay.|Only the keys of the {} finger(s). Go slowly and watch the screen, not your hands.
+Hướng dẫn|Guides
+Game luyện gõ 10 ngón|Touch typing game
+Học đặt tay|Finger lessons
+Đo tốc độ gõ|Typing speed test
+Mẹo gõ nhanh|Tips to type faster
 Bạch Tuộc Siêu To|Colossal Octopus
 San Hô Ăn Thịt|Man-eating Coral
 Cua Nhện Vực Sâu|Abyss Spider Crab

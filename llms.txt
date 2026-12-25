@@ -4,9 +4,17 @@
 
 ## Tính năng
 - Diệt quái: 5 thế giới, 15 màn, 4 độ khó (Dễ, Vừa, Khó, Siêu khó), có trùm nhiều xúc tu và chế độ Sinh tồn.
+- Luyện theo ngón: chọn riêng ngón (ví dụ ngón trỏ, hoặc ngón áp út và ngón út) để chỉ luyện các phím của ngón đó.
 - Học đặt tay: 10 bài từ hàng phím giữa đến hàng số, mỗi ngón một màu, đạt 90% chính xác để qua bài.
 - Đo tốc độ gõ: kết quả từ/phút (WPM) và độ chính xác sau 30 giây, 1 phút hoặc 2 phút.
 - 6 nhân vật, giao diện theo mùa, nhạc và hiệu ứng âm thanh.
+
+## Trang chính
+- [Game luyện gõ 10 ngón](https://typingfun.online/game-luyen-go/)
+- [Học đặt tay 10 ngón](https://typingfun.online/hoc-dat-tay-10-ngon/)
+- [Đo tốc độ gõ phím](https://typingfun.online/do-toc-do-go-phim/)
+- [Cách luyện gõ nhanh](https://typingfun.online/cach-luyen-go-10-ngon-nhanh/)
+- [Bao nhiêu từ/phút là nhanh?](https://typingfun.online/bao-nhieu-tu-phut-la-go-nhanh/)
 
 ## Hỏi đáp nhanh
 - Gõ Là Ghiền! là gì? Gõ Là Ghiền! là game miễn phí chạy trên trình duyệt, giúp luyện gõ 10 ngón bàn phím QWERTY bằng cách gõ đúng chữ trên đầu quái vật để diệt chúng.

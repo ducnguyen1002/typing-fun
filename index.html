@@ -26,7 +26,6 @@
 <meta name="twitter:description" content="Học đặt tay, đo tốc độ gõ và diệt quái bằng bàn phím. Miễn phí.">
 <link rel="alternate" type="text/plain" href="https://typingfun.online/llms.txt" title="LLM summary">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": ["WebApplication", "VideoGame"], "name": "Gõ Là Ghiền!", "alternateName": ["Go La Ghien", "Typing Fun"], "description": "Game diệt quái bằng bàn phím giúp luyện gõ 10 ngón QWERTY, có bài học đặt tay, đo tốc độ gõ và 4 độ khó.", "applicationCategory": "EducationalApplication", "genre": ["Typing game", "Educational game"], "operatingSystem": "Any (web browser)", "browserRequirements": "Requires JavaScript and a physical keyboard", "image": "https://typingfun.online/og-image.jpg", "inLanguage": ["vi", "en"], "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "VND"}, "teaches": "Touch typing (gõ 10 ngón)", "audience": {"@type": "Audience", "audienceType": "Học sinh, người mới học gõ phím"}}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Gõ Là Ghiền! là gì?", "acceptedAnswer": {"@type": "Answer", "text": "Gõ Là Ghiền! là game miễn phí chạy trên trình duyệt, giúp luyện gõ 10 ngón bàn phím QWERTY bằng cách gõ đúng chữ trên đầu quái vật để diệt chúng."}}, {"@type": "Question", "name": "Làm sao học cách đặt tay gõ 10 ngón?", "acceptedAnswer": {"@type": "Answer", "text": "Vào mục Học đặt tay: mỗi ngón có một màu riêng, bàn phím và hai bàn tay ảo chỉ ngón cần dùng cho từng phím. Đạt 90% chính xác để hoàn thành mỗi bài."}}, {"@type": "Question", "name": "Gõ Là Ghiền! có đo tốc độ gõ không?", "acceptedAnswer": {"@type": "Answer", "text": "Có. Mục Đo tốc độ cho kết quả từ/phút và độ chính xác sau 30 giây, 1 phút hoặc 2 phút, bằng từ vựng tiếng Việt không dấu hoặc tiếng Anh."}}, {"@type": "Question", "name": "Chơi game có cần cài đặt hay đăng ký không?", "acceptedAnswer": {"@type": "Answer", "text": "Không. Game miễn phí, chạy ngay trên trình duyệt máy tính có bàn phím, không cần đăng ký."}}]}</script>
 <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-MCW93H7C');</script>
 <!-- End Google Tag Manager -->
@@ -75,6 +74,9 @@
     <button class="btn white" id="goTest">Đo tốc độ</button>
   </div>
   <div id="themeBar" class="tbar" role="radiogroup" aria-label="Chọn giao diện"></div>
+  <nav id="seoNav" aria-label="Hướng dẫn">
+    <a href="/game-luyen-go/">Game luyện gõ 10 ngón</a><a href="/hoc-dat-tay-10-ngon/">Học đặt tay</a><a href="/do-toc-do-go-phim/">Đo tốc độ gõ</a><a href="/cach-luyen-go-10-ngon-nhanh/">Mẹo gõ nhanh</a>
+  </nav>
   <div id="heroBar">
     <div id="heroName"><button class="ic" id="hPrev" aria-label="Nhân vật trước"><svg><use href="#i-back"/></svg></button><div aria-live="polite"><b></b><span></span></div><button class="ic" id="hNext" aria-label="Nhân vật sau"><svg style="transform:scaleX(-1)"><use href="#i-back"/></svg></button></div>
     <div id="heroPicks" role="radiogroup" aria-label="Chọn nhân vật"></div>
@@ -93,6 +95,14 @@
 <main id="learn" class="scr sheet" hidden>
   <h2>Học đặt tay chuẩn QWERTY</h2>
   <p>Mỗi ngón giữ một màu. Đạt 90% chính xác để hoàn thành bài.</p>
+  <section id="fp" aria-labelledby="fpT">
+    <h3 id="fpT">Luyện theo ngón</h3>
+    <p>Chọn một hoặc nhiều ngón. Game chỉ cho gõ những phím do các ngón đó phụ trách.</p>
+    <div class="fpre" id="fpPre"></div>
+    <div class="fpick" id="fpBtns" role="group" aria-label="Chọn ngón để luyện"></div>
+    <div class="fpgo"><label><input type="checkbox" id="fpNum"> Thêm hàng số</label><span class="ks" id="fpKeys"></span><button class="btn pink" id="fpGo">Bắt đầu luyện</button></div>
+  </section>
+  <h3 class="sub">Các bài học theo thứ tự</h3>
   <div id="lessons"></div>
 </main>
 
