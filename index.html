@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gõ Là Nổ!</title>
+<meta name="description" content="Game diệt quái bằng bàn phím, luyện gõ 10 ngón từ dễ đến siêu khó.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.5 7.1 1-5.2 4.9 1.3 7.1L12 17.9l-6.3 3.4L7 14.2 1.8 9.3l7.1-1z"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21.5C3 15 1.5 11 1.5 7.8 1.5 4.6 4 2.5 6.8 2.5c2.2 0 4 1.2 5.2 3.2 1.2-2 3-3.2 5.2-3.2 2.8 0 5.3 2.1 5.3 5.3 0 3.2-1.5 7.2-10.5 13.7z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><path d="M6 10V7a6 6 0 0112 0v3h1.5v11h-15V10zm3 0h6V7a3 3 0 00-6 0z"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M8 4l13-2.5v14.2a3.8 3.3 0 11-3-3.2V7.5L11 9v9.7a3.8 3.3 0 11-3-3.2z"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M2 8.5h4.5L13 3v18l-6.5-5.5H2zM16 8a5.5 5.5 0 010 8M18.5 5a9.5 9.5 0 010 14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.5 3.5L6 12l8.5 8.5" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-kb" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M3 5h18a2 2 0 012 2v10a2 2 0 01-2 2H3a2 2 0 01-2-2V7a2 2 0 012-2zm1.5 3v2.5H7V8zm4.2 0v2.5h2.5V8zm4.2 0v2.5h2.5V8zm4.2 0v2.5h2.5V8zM7 13.5V16h10v-2.5z"/></symbol>
+  <symbol id="i-bomb" viewBox="0 0 24 24"><path d="M10 7a8 8 0 108 8l-1.5-4.5 2-2-3-3-2 2zM17.5 5.5C18 3.5 19.5 2.5 21.5 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+</svg>
+<canvas id="cv" aria-hidden="true"></canvas>
+
+<div id="top">
+  <button class="ic" id="bBack" aria-label="Quay lại"><svg><use href="#i-back"/></svg></button>
+  <span class="sp"></span>
+  <button class="ic" id="bMusic" aria-label="Bật tắt nhạc nền"><svg><use href="#i-music"/></svg></button>
+  <button class="ic" id="bSfx" aria-label="Bật tắt hiệu ứng âm thanh"><svg><use href="#i-sound"/></svg></button>
+</div>
+
+<main id="home" class="scr">
+  <h1>Gõ Là Nổ!</h1>
+  <p class="lead">Quái đang tràn tới. Gõ đúng chữ trên đầu chúng trước khi bị cắn!</p>
+  <button class="btn big pink" id="goPlay">Diệt quái</button>
+  <div class="row">
+    <button class="btn" id="goLearn">Học đặt tay</button>
+    <button class="btn blue" id="goTest">Đo tốc độ</button>
+    <button class="btn vio" id="goEndless">Sinh tồn</button>
+  </div>
+</main>
+
+<main id="map" class="scr sheet" hidden>
+  <h2>Chọn màn diệt quái</h2>
+  <div class="opts"><div class="seg" id="diffs" role="radiogroup" aria-label="Độ khó"></div><div class="seg langs" role="radiogroup" aria-label="Ngôn ngữ từ vựng"></div></div>
+  <p id="diffDesc"></p>
+  <div id="worlds"></div>
+  <p class="foot"><button class="link" id="unlock">Đã gõ giỏi rồi? Mở khóa mọi màn</button></p>
+</main>
+
+<main id="learn" class="scr sheet" hidden>
+  <h2>Học đặt tay chuẩn QWERTY</h2>
+  <p>Mỗi ngón giữ một màu. Đạt 90% chính xác để hoàn thành bài.</p>
+  <div id="lessons"></div>
+</main>
+
+<main id="lesson" class="scr sheet wide" hidden>
+  <h2 id="lsName"></h2>
+  <p id="lsText"></p>
+  <div id="strip" aria-live="off"></div>
+  <p id="lsHint"></p>
+  <div class="kb" id="kbL"></div>
+  <div class="hands" id="hands"></div>
+</main>
+
+<main id="test" class="scr sheet wide" hidden>
+  <h2>Đo tốc độ gõ</h2>
+  <div class="opts"><div class="seg" id="durs" role="radiogroup" aria-label="Thời gian"></div><div class="seg langs" role="radiogroup" aria-label="Ngôn ngữ từ vựng"></div></div>
+  <div id="stats"><div><b id="tTime">30</b><span>giây còn lại</span></div><div><b id="tWpm">0</b><span>từ/phút</span></div><div><b id="tAcc">100%</b><span>chính xác</span></div></div>
+  <div id="words"><div id="wordsIn"></div></div>
+  <p id="tHint">Gõ phím đầu tiên là đồng hồ chạy. Gõ sai thì bấm Backspace để sửa.</p>
+  <div class="kb" id="kbT"></div>
+</main>
+
+<main id="game" class="scr" hidden>
+  <div id="hud">
+    <div class="pill" id="lives" role="img" aria-label="3 mạng"></div>
+    <div class="pill" id="score">0</div>
+    <div id="prog"><i></i><span></span></div>
+    <button class="pill" id="bomb" aria-label="Bom cầu vồng, phím Enter"><svg><use href="#i-bomb"/></svg><i><b></b></i><span>Enter</span></button>
+    <button class="ic" id="bKb" aria-label="Ẩn hiện bàn phím gợi ý"><svg><use href="#i-kb"/></svg></button>
+    <button class="ic" id="bPause" aria-label="Tạm dừng"><svg><use href="#i-pause"/></svg></button>
+  </div>
+  <div class="kb" id="kbG"></div>
+</main>
+
+<div id="modal" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="mTitle"></div></div>
+<div id="ime" hidden role="status">Bộ gõ tiếng Việt đang bật nên phím bị nuốt. Hãy chuyển Unikey/EVKey sang chế độ E (tiếng Anh).<button class="link" id="imeX">Đã hiểu</button></div>
+<script src="js/data.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

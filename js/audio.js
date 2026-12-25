@@ -1,0 +1,69 @@
+'use strict';
+/* Âm thanh tổng hợp hoàn toàn bằng WebAudio, không cần file */
+const Snd = (() => {
+  let ac, master, mus, fx, noiseBuf, timer, step = 0, next = 0, bpm = 112, song = 0;
+  const on = { music: true, sfx: true };
+  const hz = m => 440 * 2 ** ((m - 69) / 12);
+  function init() {
+    if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    ac = new AC(); master = ac.createDynamicsCompressor(); master.connect(ac.destination);
+    mus = ac.createGain(); fx = ac.createGain(); mus.connect(master); fx.connect(master);
+    noiseBuf = ac.createBuffer(1, ac.sampleRate * .5, ac.sampleRate);
+    const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    apply(); next = ac.currentTime + .1; timer = setInterval(tick, 40);
+  }
+  function apply() { if (ac) { mus.gain.value = on.music ? .32 : 0; fx.gain.value = on.sfx ? .75 : 0; } }
+  function tone(f, t, len, { type = 'triangle', vol = .3, to, out = fx } = {}) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + len);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + len);
+    o.connect(g).connect(out); o.start(t); o.stop(t + len + .02);
+  }
+  function noise(t, len, vol, freq, out = fx, type = 'highpass') {
+    const s = ac.createBufferSource(), g = ac.createGain(), f = ac.createBiquadFilter();
+    s.buffer = noiseBuf; f.type = type; f.frequency.value = freq;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + len);
+    s.connect(f).connect(g).connect(out); s.start(t); s.stop(t + len);
+  }
+  // Mỗi bài: hợp âm gốc theo ô nhịp + giai điệu 32 bước (null = nghỉ)
+  const _ = null, SONGS = [
+    { bass: [48, 53, 55, 48], mel: [72, _, 76, _, 79, _, 76, 77, 81, _, 79, _, 77, _, 76, _, 74, _, 77, _, 79, 81, 83, _, 84, _, 79, _, 76, 74, 72, _] },
+    { bass: [45, 53, 48, 55], mel: [69, 72, 76, _, 81, _, 76, _, 77, _, 76, 74, 72, _, 74, _, 76, _, 79, 76, 84, _, 79, _, 83, 81, 79, _, 74, _, 71, _] },
+    { bass: [40, 48, 45, 47], mel: [76, _, 76, 79, 83, _, 79, _, 84, 83, 79, _, 76, _, 74, 76, 81, _, 81, 79, 76, _, 72, _, 75, _, 78, _, 83, 81, 78, 75] },
+  ];
+  function tick() {
+    if (!ac || ac.state !== 'running') return;
+    if (next < ac.currentTime - .3) next = ac.currentTime + .05;
+    const len = 60 / bpm / 2;
+    while (next < ac.currentTime + .15) {
+      if (on.music) {
+        const s = SONGS[song], i = step % 32, b = s.bass[i >> 3], m = s.mel[i];
+        if (i % 2 === 0) tone(hz(b - (i % 4 ? 0 : 12)), next, len * 1.5, { type: 'square', vol: .16, out: mus });
+        else [12, 16, 19].forEach(k => tone(hz(b + (k === 16 && (b === 45 || b === 40 || b === 47) ? 15 : k)), next, .09, { vol: .11, out: mus }));
+        if (m) { tone(hz(m), next, len * 1.7, { type: 'triangle', vol: .4, out: mus }); tone(hz(m + 12), next, len * .7, { type: 'sine', vol: .1, out: mus }); }
+        if (i % 4 === 0) tone(150, next, .13, { type: 'sine', vol: .6, to: 45, out: mus });
+        if (i % 4 === 2) noise(next, .1, .2, 1800, mus);
+        noise(next, .03, .08, 7000, mus);
+      }
+      next += len; step++;
+    }
+  }
+  const PENTA = [0, 2, 4, 7, 9];
+  const play = fn => (...a) => { if (ac && on.sfx) fn(ac.currentTime, ...a); };
+  return {
+    init, on, apply,
+    music(i, b) { song = i; bpm = b; },
+    key: play((t, n = 0) => { const k = n % 15; tone(hz(72 + PENTA[k % 5] + 12 * (k / 5 | 0)), t, .12, { vol: .28 }); noise(t, .02, .1, 4000); }),
+    wrong: play(t => { tone(210, t, .2, { type: 'sawtooth', vol: .2, to: 90 }); tone(150, t + .05, .2, { type: 'square', vol: .12, to: 70 }); }),
+    kill: play((t, c = 0) => { tone(300, t, .13, { type: 'sine', vol: .5, to: 1300 }); noise(t, .16, .22, 900); [0, 4, 7].forEach((k, i) => tone(hz(76 + k + Math.min(c, 8)), t + .06 + i * .05, .14, { type: 'square', vol: .1 })); }),
+    hurt: play(t => { tone(500, t, .5, { type: 'sawtooth', vol: .25, to: 70 }); noise(t, .3, .35, 500, fx, 'lowpass'); [64, 60, 55].forEach((m, i) => tone(hz(m), t + .15 + i * .12, .2, { type: 'square', vol: .14 })); }),
+    bomb: play(t => { tone(180, t, .8, { type: 'sine', vol: .8, to: 30 }); noise(t, .5, .5, 700, fx, 'lowpass'); for (let i = 0; i < 12; i++) tone(hz(72 + PENTA[i % 5] + 12 * (i / 5 | 0)), t + i * .035, .2, { vol: .2 }); }),
+    ready: play(t => [79, 84, 88].forEach((m, i) => tone(hz(m), t + i * .07, .25, { vol: .25 }))),
+    click: play(t => tone(620, t, .07, { type: 'square', vol: .12, to: 900 })),
+    boss: play(t => [40, 40, 41, 40].forEach((m, i) => tone(hz(m), t + i * .22, .25, { type: 'sawtooth', vol: .28 }))),
+    win: play(t => [72, 76, 79, 84, 79, 84, 88].forEach((m, i) => { tone(hz(m), t + i * .11, .3, { type: 'square', vol: .16 }); tone(hz(m - 12), t + i * .11, .3, { vol: .22 }); })),
+    lose: play(t => [67, 66, 65, 64].forEach((m, i) => tone(hz(m), t + i * .24, i === 3 ? .8 : .24, { type: 'triangle', vol: .32, to: i === 3 ? hz(58) : undefined }))),
+    star: play((t, i) => tone(hz(84 + i * 4), t, .35, { vol: .4 })),
+  };
+})();
