@@ -15,3 +15,8 @@ Game diệt quái luyện gõ 10 ngón (QWERTY). HTML/CSS/JS thuần, không c�
 Easypanel lấy mã từ nhánh `main` trên GitHub và build bằng `Dockerfile` (nginx phục vụ file tĩnh).
 
 Chạy thử trên máy: `docker build -t go-la-ghien . && docker run -p 8080:80 go-la-ghien`
+
+## Thống kê
+
+- Người truy cập: Google Tag Manager `GTM-MCW93H7C`. Game đẩy các sự kiện `screen_view`, `level_start`, `level_win`, `level_lose`, `endless_end`, `lesson_start`, `lesson_done`, `finger_practice_start`, `speed_test_done` vào `dataLayer`. Trong GTM tạo trigger kiểu Custom Event cho từng tên rồi gắn vào thẻ GA4 Event.
+- Bot và người theo ngày hoặc tháng, từ log nginx: `sh tools/log-report.sh access.log day` (hoặc `month`).

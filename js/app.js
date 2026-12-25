@@ -60,11 +60,14 @@ function fingersFor(codes = []) {
   return codes.map(c => FINGERS[FINGER_OF[c]].name);
 }
 
+/* Sự kiện thống kê gửi vào dataLayer của Google Tag Manager (không chứa dữ liệu cá nhân) */
+const ev = (event, p = {}) => { try { (window.dataLayer = window.dataLayer || []).push({ event, ...p }); } catch { } };
+
 /* ---------- Điều hướng ---------- */
 let screen = 'home', scene = 0, G = null, L = null, T = null, modalKey = null;
 const SCR = ['home', 'map', 'learn', 'lesson', 'test', 'game'];
 function show(s) {
-  closeModal(); screen = s; document.body.dataset.s = s; SCR.forEach(x => $(x).hidden = x !== s);
+  ev('screen_view', { screen_name: s }); closeModal(); screen = s; document.body.dataset.s = s; SCR.forEach(x => $(x).hidden = x !== s);
   if (s !== 'game') { G = null; Snd.music(songFor(0), 112); setScene(0); }
   if (s !== 'lesson') L = null; if (s !== 'test') T = null;
   ({ home: renderHome, map: renderMap, learn: renderLessons, test: () => newTest() })[s]?.(); $(s).scrollTop = 0; layout();
@@ -178,7 +181,7 @@ const tileFont = (px, big) => `700 ${px}px "Baloo 2","Trebuchet MS",sans-serif`;
 function startLevel(i) {
   const d = DIFFS[S.diff], endless = i < 0;
   const lv = endless ? { w: Math.random() * 5 | 0, name: tr('Sinh tồn'), kind: 'words', set: ALL } : LEVELS[i];
-  show('game'); setScene(lv.w);
+  ev('level_start', { level: endless ? 'endless' : i + 1, difficulty: d.id, boss: !!lv.boss }); show('game'); setScene(lv.w);
   G = {
     i, lv, d, endless, lives: 3, mons: [], fx: [], target: null, score: 0, combo: 0, maxCombo: 0, hits: 0, miss: 0, keys: {}, active: 0, kills: 0, charge: 0,
     left: endless ? Infinity : lv.boss ? Math.ceil(d.count * .5) : d.count, total: 0, bossDue: !!lv.boss, bossAt: 20, gap: 1.2, cast: 0, hurt: 0, shake: 0, over: false, paused: false, id: 0,
@@ -320,7 +323,7 @@ function end(win) {
   G.over = true; const q = G; KB.game.next(null); const acc = q.hits / Math.max(1, q.hits + q.miss), wpm = q.hits / 5 / Math.max(.05, q.active / 60);
   const st = win ? 1 + (q.lives >= 2) + (q.lives === 3 && acc >= .94) : 0, id = q.d.id; let rec = false;
   if (q.endless) { rec = q.score > (S.endless[id] || 0); if (rec) S.endless[id] = q.score; } else if (win) S.stars[id + q.i] = Math.max(st, S.stars[id + q.i] || 0);
-  save(); win ? Snd.win() : Snd.lose();
+  ev(q.endless ? 'endless_end' : win ? 'level_win' : 'level_lose', { level: q.endless ? 'endless' : q.i + 1, difficulty: id, score: q.score, wpm: Math.round(wpm), accuracy: Math.round(acc * 100), stars: st }); save(); win ? Snd.win() : Snd.lose();
   setTimeout(() => {
     if (G !== q) return; if (win) for (let i = 0; i < st; i++) setTimeout(() => G === q && Snd.star(i), 250 + i * 250);
     const title = q.endless ? (rec ? tr('Kỷ lục mới!') : tr('Hết mạng rồi!')) : win ? (q.lv.final ? tr('Bạn đã cứu cả thiên hà!') : tr(pick(['Sạch bóng quái!', 'Quá đỉnh!', 'Thắng rồi!']))) : tr('Quái thắng mất rồi!');
@@ -420,14 +423,14 @@ $('fp').onclick = e => {
   else if (p) { Snd.click(); const a = FP_PRE[p.dataset.p][1]; const same = a.length === FP.size && a.every(x => FP.has(x)); FP.clear(); if (!same) a.forEach(x => FP.add(x)); renderFingerPick(); }
   else if (go && !go.disabled) {
     Snd.click(); const set = fingerKeys(FP, $('fpNum').checked).join(''), names = [...FP].map(i => FINGERS[i].name).join(', ');
-    CUSTOM = { name: tt`Luyện ngón: ${names}`, set, n: 36, text: tt`Chỉ các phím của ngón ${names}. Gõ chậm, nhìn màn hình, đừng nhìn tay.` }; startLesson(-2);
+    ev('finger_practice_start', { fingers: [...FP].sort().join('+'), keys: set.length }); CUSTOM = { name: tt`Luyện ngón: ${names}`, set, n: 36, text: tt`Chỉ các phím của ngón ${names}. Gõ chậm, nhìn màn hình, đừng nhìn tay.` }; startLesson(-2);
   }
 };
 $('fpNum').onchange = renderFingerPick;
 $('lessons').onclick = e => { const b = e.target.closest('.les'); if (b) { Snd.click(); startLesson(+b.dataset.i); } };
 function startLesson(i) {
   const l = i === -2 && CUSTOM ? CUSTOM : i < 0 ? { name: tr('Luyện phím hay sai'), set: weakKeys(S.keys).join(''), n: 30, text: tr('Gõ thật chậm và đúng ngón. Tốc độ sẽ tự đến sau.') } : LESSONS[i];
-  show('lesson'); const set = [...l.set]; let seq = '', prev = '';
+  ev('lesson_start', { lesson: i === -2 ? 'finger_custom' : i < 0 ? 'weak_keys' : i + 1 }); show('lesson'); const set = [...l.set]; let seq = '', prev = '';
   while (seq.length < l.n) { let c = seq.length < set.length ? set[seq.length] : pick(set); if (c === prev && Math.random() < .7) continue; if (l.space && seq.length % 6 === 5) c = ' '; seq += prev = c; }
   L = { i, l, seq: toks(seq), pos: 0, miss: 0, keys: {}, t0: 0 }; $('lsName').textContent = l.name; $('lsText').textContent = l.text;
   KB.lesson.only(new Set(set.map(c => CHAR[c].code).concat(l.space ? 'Space' : [], set.some(c => CHAR[c].shift) ? ['ShiftLeft', 'ShiftRight'] : []))); drawStrip();
@@ -442,7 +445,7 @@ function lessonKey(k) {
   const s = L.keys[t.ch] || (L.keys[t.ch] = { n: 0, e: 0 }); s.n++;
   if (!matches(t, k)) { L.miss++; s.e++; track(t.ch, false); Snd.wrong(); KB.lesson.bad(k.code); const c = $('strip').querySelector('.cur'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); return; }
   track(t.ch, true); Snd.key(L.pos); L.pos++; drawStrip(); if (L.pos < L.seq.length) return;
-  const q = L, acc = Math.round(100 * q.seq.length / (q.seq.length + q.miss)), wpm = (q.seq.length - 1) / 5 / ((performance.now() - q.t0) / 60000), ok = acc >= 90; if (q.i >= 0) S.lessons[q.i] = Math.max(acc, S.lessons[q.i] || 0); save(); ok ? Snd.win() : Snd.ready();
+  const q = L, acc = Math.round(100 * q.seq.length / (q.seq.length + q.miss)), wpm = (q.seq.length - 1) / 5 / ((performance.now() - q.t0) / 60000), ok = acc >= 90; ev('lesson_done', { lesson: q.i === -2 ? 'finger_custom' : q.i < 0 ? 'weak_keys' : q.i + 1, accuracy: acc, wpm: Math.round(wpm), passed: ok }); if (q.i >= 0) S.lessons[q.i] = Math.max(acc, S.lessons[q.i] || 0); save(); ok ? Snd.win() : Snd.ready();
   const next = q.i >= 0 && q.i < LESSONS.length - 1 ? [tr('Bài tiếp'), 'pink', () => startLesson(q.i + 1)] : [tr('Ra trận diệt quái'), 'pink', () => show('map')], again = [tr('Luyện lại'), '', () => startLesson(q.i)];
   modal(`<h2 id="mTitle">${ok ? tr('Ngón tay siêu dẻo!') : tr('Gần được rồi!')}</h2><div class="nums"><div><b>${acc}%</b>${tr('chính xác')}</div><div><b>${nf(wpm)}</b>${tr('từ/phút')}</div></div>${ok ? '' : '<p>' + tr('Cần 90% chính xác. Gõ chậm lại một chút nhé.') + '</p>'}${weakHtml(weakKeys(q.keys))}`, [...(ok ? [next, again] : [again, next]), [tr('Danh sách bài'), 'white', () => show('learn')]], 500);
 }
@@ -470,7 +473,7 @@ function tickTest() {
   if (s > 2 && s - (T.log.at(-1)?.[0] || 0) >= T.dur / 30) T.log.push([s, tWpm(s)]); if (s >= T.dur) endTest();
 }
 function endTest() {
-  const q = T; q.done = true; clearInterval(q.iv); const s = Math.min(q.dur, (performance.now() - q.t0) / 1000), wpm = Math.round(tWpm(s)), acc = q.hits / Math.max(1, q.hits + q.miss), key = S.lang + q.dur, old = S.best[key] || 0, rec = wpm > old; if (rec) S.best[key] = wpm; save(); Snd.win();
+  const q = T; q.done = true; clearInterval(q.iv); const s = Math.min(q.dur, (performance.now() - q.t0) / 1000), wpm = Math.round(tWpm(s)), acc = q.hits / Math.max(1, q.hits + q.miss), key = S.lang + q.dur, old = S.best[key] || 0, rec = wpm > old; if (rec) S.best[key] = wpm; save(); Snd.win(); ev('speed_test_done', { duration: q.dur, lang: S.lang, wpm, accuracy: Math.round(acc * 100) });
   const rank = wpm < 15 ? tr('Rùa con tập gõ') : wpm < 30 ? tr('Thỏ chăm chỉ') : wpm < 45 ? tr('Cáo nhanh tay') : wpm < 65 ? tr('Báo săn bàn phím') : wpm < 90 ? tr('Rồng gõ lửa') : tr('Thần gõ phím'), df = wpm < 15 ? 0 : wpm < 26 ? 1 : wpm < 40 ? 2 : 3;
   const L0 = q.log, mx = Math.max(10, ...L0.map(p => p[1])) * 1.15, pt = L0.map(([x, y]) => [34 + x / q.dur * 460, 104 - y / mx * 92]);
   const chart = pt.length > 2 ? `<svg class="chart" viewBox="0 0 500 130" role="img" aria-label="${tr('Tốc độ theo thời gian')}"><path d="M34 104H494" stroke="#2b1a5a" stroke-width="2"/><path d="M${pt[0][0]} 104L${pt.map(p => p.map(v => v.toFixed(1)).join(' ')).join('L')}L${pt.at(-1)[0]} 104Z" fill="#ffd6e3"/><path d="M${pt.map(p => p.map(v => v.toFixed(1)).join(' ')).join('L')}" fill="none" stroke="#e8225f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><g font-size="15" fill="#2b1a5a"><text x="28" y="108" text-anchor="end">0</text><text x="28" y="20" text-anchor="end">${nf(mx * 84 / 92)}</text><text x="34" y="125">${tt`${0} giây`}</text><text x="494" y="125" text-anchor="end">${tt`${q.dur} giây`}</text></g></svg>` : '';
