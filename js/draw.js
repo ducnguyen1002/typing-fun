@@ -190,7 +190,7 @@ function drawBoss(g, kind, x, y, R, o) {
 }
 // một chi của trùm, từ thân (ax,ay) tới đầu chi (tx,ty)
 function drawLimb(g, kind, ax, ay, tx, ty, R, o) {
-  const t = o.t, i = o.i, wv = Math.sin(t * 2.4 + i * 1.3) * R * .12, [a, b] = o.hurt ? ['#ffffff', '#ffb0c4'] : o.c, n = 26, pts = [];
+  const t = o.t, i = o.i, wv = Math.sin(t * 2.4 + i * 1.3) * R * .12, [a, b] = o.hurt ? ['#ffe3b8', o.c[0]] : o.c, n = 26, pts = [];
   const leg = kind === 'spider', c1 = leg ? [ax - R * .5, Math.min(ay, ty) - R * .75] : [ax - R * .75, ay + (ty - ay) * .1 + wv], c2 = leg ? [tx + R * .25, Math.min(ay, ty) - R * .45] : [tx + R * .8, ty - wv * 1.6 + (i % 2 ? 1 : -1) * R * .28];
   for (let k = 0; k <= n; k++) { const u = k / n, v = 1 - u, f = j => v ** 3 * [ax, ay][j] + 3 * v * v * u * c1[j] + 3 * v * u * u * c2[j] + u ** 3 * [tx, ty][j]; pts.push([f(0), f(1)]); }
   const w = u => R * (kind === 'hydra' ? .13 - u * .02 : leg ? .085 - u * .035 : kind === 'tree' ? .13 - u * .085 : .19 - u * .135);
@@ -205,24 +205,3 @@ function drawLimb(g, kind, ax, ay, tx, ty, R, o) {
   g.restore();
 }
 function drawStump(g, ax, ay, R, c, i) { const x = ax - R * .2, y = ay; circ(g, x, y, R * .17, INK); circ(g, x, y, R * .13, c[1]); circ(g, x - R * .03, y, R * .075, '#ffd9e2'); star(g, x - R * .14, y - R * .05 + Math.sin(clock * 5 + i) * 3, R * .06, '#ffd23f', clock * 2); }
-
-function eyes(g, dx, y, r, mad, blink, look = -.3) { // mắt hiền, dành cho anh hùng
-  for (const s of [-1, 1]) { const x = s * dx; if (blink) { g.strokeStyle = INK; g.lineWidth = r * .35; g.beginPath(); g.arc(x, y, r * .7, .2, Math.PI - .2); g.stroke(); continue; } circ(g, x, y, r, '#fff'); circ(g, x + look * r, y + r * .1, r * .56, INK); circ(g, x + look * r - r * .16, y - r * .16, r * .2, '#fff'); }
-}
-/* Anh hùng Phím Bé: phím bấm có mặt, áo choàng và đũa phép */
-function drawHero(g, x, y, r, o) {
-  const t = o.t, bob = Math.sin(t * 5) * 3, cast = o.cast || 0;
-  oval(g, x, y, r * .95, r * .2, '#2b1a5a33');
-  g.save(); g.translate(x, y); g.scale(r / 50, r / 50); if (o.hurt) { g.rotate(-.18); g.globalAlpha = .55 + .45 * Math.sin(t * 40); } g.lineCap = 'round';
-  g.fillStyle = '#ff3d77'; g.beginPath(); g.moveTo(-16, -74 + bob); g.quadraticCurveTo(-62, -50, -72 + Math.sin(t * 6) * 6, -8); g.quadraticCurveTo(-42, -16, -14, -14); g.fill();
-  g.strokeStyle = INK; g.lineWidth = 9;[-15, 15].forEach(k => { g.beginPath(); g.moveTo(k, -20); g.lineTo(k, -4); g.stroke(); oval(g, k + 4, -3, 11, 6, '#ff3d77'); });
-  g.translate(0, bob); rrect(g, -40, -86, 80, 74, 16, '#e39a00'); g.fillStyle = vgrad(g, -92, -24, '#fff08a', '#ffc21f'); rrect(g, -40, -94, 80, 70, 16); g.fill(); rrect(g, -31, -89, 62, 55, 12, '#fff7c2');
-  eyes(g, 14, -64, 10, false, (t * .6 % 3) < .12, .3); oval(g, -24, -51, 6, 4, '#ff9d9d'); oval(g, 26, -51, 6, 4, '#ff9d9d');
-  g.fillStyle = '#7a1140'; g.beginPath(); g.arc(3, -53, 8, 0, Math.PI); g.fill();
-  if (o.theme === 'noel') { P(g, 'M-38 -90Q-30 -140 10 -142Q44 -138 52 -112Q34 -122 26 -116L38 -90Z', '#e8182f', 0); rrect(g, -46, -98, 92, 16, 8, '#fff'); circ(g, 52, -110, 10, '#fff'); }
-  else if (o.theme === 'tet') { P(g, 'M-62 -86Q0 -108 62 -86L4 -132Z', '#f0cf86', 0); g.strokeStyle = '#c99a45'; g.lineWidth = 2.5; [-34, 0, 34].forEach(k => { g.beginPath(); g.moveTo(4, -130); g.lineTo(k, -95); g.stroke(); }); }
-  else if (o.theme === 'ocean') { rrect(g, -40, -84, 80, 40, 16, '#ff8a1f'); rrect(g, -33, -78, 66, 28, 11, '#c9f7ff'); eyes(g, 14, -64, 9, false, false, .3); g.strokeStyle = '#ff8a1f'; g.lineWidth = 7; g.beginPath(); g.moveTo(-40, -56); g.lineTo(-50, -62); g.lineTo(-50, -122); g.stroke(); }
-  else { poly(g, '#7c4dff', [-34, -90], [36, -90], [-6, -146]); oval(g, 1, -90, 48, 9, '#5b2ee0'); star(g, -2, -110, 9, '#ffd23f'); }
-  g.save(); g.translate(40, -48); g.rotate(-.5 + cast * .9); g.strokeStyle = '#ffc21f'; g.lineWidth = 10; g.beginPath(); g.moveTo(-6, 4); g.lineTo(10, 2); g.stroke(); g.strokeStyle = '#8a4b2a'; g.lineWidth = 6; g.beginPath(); g.moveTo(10, 8); g.lineTo(24, -28); g.stroke(); star(g, 26, -36, 15 + cast * 8, '#fff'); star(g, 26, -36, 11 + cast * 6, '#ff4f8b'); g.restore();
-  g.restore();
-}

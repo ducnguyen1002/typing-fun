@@ -27,7 +27,6 @@
 
 <div id="top">
   <button class="ic" id="bBack" aria-label="Quay lại"><svg><use href="#i-back"/></svg></button>
-  <button class="btn white" id="bTheme"></button>
   <span class="sp"></span>
   <button class="ic" id="bMusic" aria-label="Bật tắt nhạc nền"><svg><use href="#i-music"/></svg></button>
   <button class="ic" id="bSfx" aria-label="Bật tắt hiệu ứng âm thanh"><svg><use href="#i-sound"/></svg></button>
@@ -45,12 +44,18 @@
     <button class="btn white" id="goLearn">Học đặt tay</button>
     <button class="btn white" id="goTest">Đo tốc độ</button>
   </div>
+  <div id="themeBar" class="tbar" role="radiogroup" aria-label="Chọn giao diện"></div>
+  <div id="heroBar">
+    <div id="heroName"><button class="ic" id="hPrev" aria-label="Nhân vật trước"><svg><use href="#i-back"/></svg></button><div aria-live="polite"><b></b><span></span></div><button class="ic" id="hNext" aria-label="Nhân vật sau"><svg style="transform:scaleX(-1)"><use href="#i-back"/></svg></button></div>
+    <div id="heroPicks" role="radiogroup" aria-label="Chọn nhân vật"></div>
+  </div>
 </main>
 
 <main id="map" class="scr sheet" hidden>
   <h2>Chọn màn diệt quái</h2>
   <div class="opts"><div class="seg" id="diffs" role="radiogroup" aria-label="Độ khó"></div><div class="seg langs" role="radiogroup" aria-label="Ngôn ngữ từ vựng"></div></div>
   <p id="diffDesc"></p>
+  <div id="themeBar2" class="tbar" role="radiogroup" aria-label="Chọn giao diện"></div>
   <div id="worlds"></div>
   <p class="foot"><button class="link" id="unlock">Đã gõ giỏi rồi? Mở khóa mọi màn</button></p>
 </main>
@@ -97,6 +102,7 @@
 <script src="js/themes.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/draw.js"></script>
+<script src="js/heroes.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

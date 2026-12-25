@@ -4,6 +4,7 @@ Game diệt quái luyện gõ 10 ngón (QWERTY). HTML/CSS/JS thuần, không c�
 
 - `js/data.js`: màn chơi, độ khó, từ vựng, bài học
 - `js/themes.js`: giao diện theo mùa, quái và trùm của từng giao diện
+- `js/heroes.js`: nhân vật người chơi và kiểu tấn công
 - `js/audio.js`: nhạc và hiệu ứng tổng hợp bằng WebAudio
 - `js/draw.js`: cảnh nền, quái, nhân vật
 - `js/app.js`: lõi game, bài học, đo tốc độ

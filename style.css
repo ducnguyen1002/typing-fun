@@ -106,10 +106,19 @@ body[data-s=home] #bBack{visibility:hidden}
 @keyframes beat{to{transform:scale(1.045)}}
 #home{gap:12px}#home h1{font-size:clamp(50px,8.5vw,96px)}#home .lead{margin-top:12px}#home .row{margin-top:6px}
 .row.small .btn{min-height:44px;font-size:16px;padding:4px 18px 7px;border-radius:13px}
-#bTheme{min-height:48px;font-size:17px;padding:4px 16px 8px}body[data-s=home] #bBack{display:none}
-.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,155px),1fr));gap:12px;margin-top:14px}
-.themes button{padding:0 0 8px;border-radius:18px;overflow:hidden;background:#efeafc;font-weight:700;box-shadow:inset 0 -5px 0 #0000001a}.themes canvas{width:100%;display:block;aspect-ratio:16/10}
-.themes button[aria-pressed=true]{outline:5px solid #e8225f}
+body[data-s=home] #bBack{display:none}
 .lv.boss{background:var(--ink);color:#fff;box-shadow:inset 0 -5px 0 #00000059}.lv.boss:not(:disabled):hover{background:#e0124f}.lv.boss:disabled{background:#2b1a5a99}.lv.boss .stars svg:not(.on){fill:#7a6ca6}.lv.boss>svg{fill:#fff}
 .lv .bs{display:flex;gap:6px;align-items:center}.lv .bs svg{width:20px;height:20px;flex:none;fill:#ffd23f}
-@media(max-width:640px){#bTheme{padding:4px 10px 8px;font-size:15px}}
+@media(max-width:640px){}
+/* chọn giao diện và nhân vật */
+.tbar{display:flex;gap:10px}.tbar button,#heroPicks button{padding:0;border-radius:16px;overflow:hidden;background:#fff;font-weight:700;font-size:15px;line-height:1.1;border:4px solid #fff;box-shadow:0 4px 0 var(--ink);transition:transform .1s;flex:none}
+.tbar canvas,#heroPicks canvas{display:block;width:100%;pointer-events:none}.tbar span{display:block;padding:5px 4px 6px}
+.tbar button:hover,#heroPicks button:hover{transform:translateY(-4px)}
+.tbar [aria-checked=true],#heroPicks [aria-checked=true]{border-color:#ffd23f;background:#ffd23f;box-shadow:0 0 0 4px var(--ink),0 7px 0 var(--ink)}
+#themeBar{position:absolute;left:18px;top:18px;display:grid;grid-template-columns:1fr 1fr;gap:10px;width:clamp(200px,18vw,250px)}#themeBar button{width:auto}#themeBar canvas{aspect-ratio:20/9;object-fit:cover}
+#themeBar2{margin:12px 0 4px;overflow-x:auto;padding:4px 4px 10px}#themeBar2 button{width:134px}
+#heroBar{position:absolute;left:18px;bottom:16px;width:400px}
+#heroName{display:flex;align-items:center;gap:10px;background:#fff;border-radius:18px;padding:6px 8px;box-shadow:0 4px 0 var(--ink);margin-bottom:12px}#heroName>div{flex:1;line-height:1.15}#heroName b{display:block;font-size:21px;font-weight:800}#heroName span{font-size:15px}#heroName .ic{background:#ffd23f}
+#heroPicks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}#heroPicks span{display:none}#heroPicks canvas{aspect-ratio:1}
+@media(max-width:900px){#themeBar{position:static;display:flex;width:auto;overflow-x:auto;max-width:100%;padding:6px 6px 10px}#themeBar button{width:92px;font-size:13px}#heroBar{left:12px;right:12px;width:auto;bottom:12px}#home{padding-top:66px;gap:8px}.lead{display:none}#home .row .btn{padding-left:16px;padding-right:16px;font-size:17px;min-height:46px}#home .row{gap:8px;flex-wrap:nowrap}#home .small .btn{font-size:15px}}
+@media(max-height:700px) and (min-width:901px){#themeBar button{font-size:13px}#themeBar{gap:8px;width:200px}#heroBar{width:340px}}

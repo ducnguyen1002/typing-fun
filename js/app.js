@@ -8,9 +8,10 @@ const nf = n => Math.round(n).toLocaleString('vi-VN');
 
 /* ---------- Lưu tiến độ ---------- */
 const SAVE = 'golano.v1';
-const S = { diff: 0, lang: 'vi', dur: 60, stars: {}, lessons: {}, keys: {}, best: {}, endless: {}, open: false, theme: null, music: true, sfx: true, kb: null };
+const S = { diff: 0, lang: 'vi', dur: 60, stars: {}, lessons: {}, keys: {}, best: {}, endless: {}, open: false, theme: null, hero: 'wizard', music: true, sfx: true, kb: null };
 try { Object.assign(S, JSON.parse(localStorage.getItem(SAVE)) || {}); } catch { /* bộ nhớ bị chặn: vẫn chơi được */ }
 const save = () => { try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch { /* bỏ qua */ } };
+if (!HEROES[S.hero]) S.hero = 'wizard';
 if (S.theme && !THEMES[S.theme]) S.theme = null;
 const themeId = () => S.theme || seasonTheme(), TH = () => THEMES[themeId()];
 const bossOf = w => { const [kind, name, a, b] = TH().boss[w]; return { kind, name, c: [a, b], leaf: ({ halloween: '#ff8a1f', noel: '#1f9d62', tet: '#ff8fb5', ocean: '#ffb0d0' })[themeId()] || '#ff8fd0', theme: themeId() }; };
@@ -66,7 +67,7 @@ function show(s) {
   closeModal(); screen = s; document.body.dataset.s = s; SCR.forEach(x => $(x).hidden = x !== s);
   if (s !== 'game') { G = null; Snd.music(songFor(0), 112); setScene(0); }
   if (s !== 'lesson') L = null; if (s !== 'test') T = null;
-  $('bTheme').textContent = 'Giao diện: ' + TH().name; $('bTheme').hidden = s !== 'home' && s !== 'map'; ({ home: renderHome, map: renderMap, learn: renderLessons, test: () => newTest() })[s]?.(); $(s).scrollTop = 0; layout();
+  ({ home: renderHome, map: renderMap, learn: renderLessons, test: () => newTest() })[s]?.(); $(s).scrollTop = 0; layout();
 }
 function seg(el, items, cur, fn) {
   el.innerHTML = items.map(([v, l, c], i) => `<button role="radio" aria-checked="${v === cur}" data-i="${i}" style="${c ? `--c:${c};--t:#2b1a5a` : ''}">${l}</button>`).join('');
@@ -75,7 +76,7 @@ function seg(el, items, cur, fn) {
 const langSeg = again => document.querySelectorAll('.langs').forEach(el => seg(el, [['vi', 'Tiếng Việt không dấu'], ['en', 'Tiếng Anh']], S.lang, v => { S.lang = v; save(); again(); }));
 const starsHtml = n => `<span class="stars" role="img" aria-label="${n} trên 3 sao">${[1, 2, 3].map(i => icon('star', i <= n ? 'on' : '')).join('')}</span>`;
 function renderMap() {
-  const d = DIFFS[S.diff];
+  const d = DIFFS[S.diff]; renderThemes($('themeBar2'));
   seg($('diffs'), DIFFS.map((x, i) => [i, x.name, x.color]), S.diff, v => { S.diff = v; save(); renderMap(); });
   langSeg(renderMap); $('diffDesc').textContent = d.desc + ' Mỗi màn có 3 mạng.';
   $('worlds').innerHTML = TH().worlds.map(([name, color], wi) => `<section class="world" style="--c:${color}"><canvas width="320" height="200" data-w="${wi}"></canvas><h3>${name}</h3><p>${WORLD_KEYS[wi]}</p>${LEVELS.map((l, i) => {
@@ -91,13 +92,27 @@ function bossArt(g, b, x, y, R, n, t) {
   drawBoss(g, b.kind, x, y, R, { ...b, t });
 }
 const nextLevel = () => { const i = LEVELS.findIndex((_, i) => !S.stars[DIFFS[S.diff].id + i]); return i < 0 ? LEVELS.length - 1 : i; };
-function renderHome() { const i = nextLevel(), l = LEVELS[i]; $('goSub').textContent = `Màn ${i + 1}${l.boss ? ', đánh trùm' : ''}: ${lvName(l)} (${DIFFS[S.diff].name})`; }
-$('bTheme').onclick = () => {
-  Snd.click(); const pickTheme = id => { S.theme = id; save(); show(screen); Snd.ready(); };
-  modal(`<h2 id="mTitle">Chọn giao diện</h2><p>Bản đồ, quái, trùm và nhạc đều đổi theo.</p><div class="themes">${Object.entries(THEMES).map(([id, t]) => `<button data-id="${id}" aria-pressed="${id === themeId()}"><canvas width="320" height="200"></canvas>${t.name}</button>`).join('')}</div>`,
-    [['Đóng', 'white', closeModal], [S.theme ? 'Tự đổi theo mùa' : 'Đang tự đổi theo mùa', 'blue', () => pickTheme(null)]]);
-  document.querySelectorAll('.themes button').forEach(b => { const id = b.dataset.id, g = b.firstElementChild.getContext('2d'); paintScene(g, 320, 200, 0, id); THEMES[id].mons.slice(0, 3).forEach((m, i) => drawMon(g, m, 62 + i * 98, 178 - (i % 2) * 14, 38, { t: 1.2 + i })); b.onclick = () => pickTheme(id); });
+function renderHome() { const i = nextLevel(), l = LEVELS[i]; $('goSub').textContent = `Màn ${i + 1}${l.boss ? ', đánh trùm' : ''}: ${lvName(l)} (${DIFFS[S.diff].name})`; renderThemes($('themeBar')); renderHeroes(); }
+/* Chọn giao diện và nhân vật: hiện sẵn, bấm là đổi ngay */
+const radios = (el, list, cur, fn) => {
+  el.innerHTML = list.map(([id, label]) => `<button role="radio" data-id="${id}" aria-checked="${id === cur}" tabindex="${id === cur ? 0 : -1}" aria-label="${label}" title="${label}"><canvas width="200" height="130"></canvas><span>${label}</span></button>`).join('');
+  el.onclick = e => { const b = e.target.closest('button'); if (b) fn(b.dataset.id); };
+  el.onkeydown = e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); const i = list.findIndex(x => x[0] === document.activeElement.dataset.id); fn(list[(i + d + list.length) % list.length][0]); el.querySelector('[aria-checked=true]')?.focus(); };
 };
+function renderThemes(el) {
+  const old = el.scrollLeft; radios(el, Object.entries(THEMES).map(([id, t]) => [id, t.name]), themeId(), id => { S.theme = id; save(); Snd.click(); setTheme(); });
+  el.querySelectorAll('button').forEach(b => { const g = b.firstElementChild.getContext('2d'), t = THEMES[b.dataset.id]; paintScene(g, 200, 130, 0, b.dataset.id); drawMon(g, t.mons[0], 62, 116, 33, { t: 1.2 }); drawMon(g, t.mons[1], 142, 110, 31, { t: 2.2 }); }); el.scrollLeft = old;
+}
+function setTheme() { Snd.music(songFor(0), 112); screen === 'map' ? renderMap() : renderHome(); paintBg(); }
+const HL = Object.keys(HEROES); let demo = null;
+function renderHeroes() {
+  $('heroName').querySelector('b').textContent = HEROES[S.hero].name; $('heroName').querySelector('span').textContent = HEROES[S.hero].desc;
+  radios($('heroPicks'), HL.map(id => [id, HEROES[id].name]), S.hero, setHero);
+  $('heroPicks').querySelectorAll('button').forEach(b => { const g = b.firstElementChild.getContext('2d'); g.canvas.width = 150; g.canvas.height = 150; drawHero(g, b.dataset.id, 70, 136, 37, { t: 1.1, cast: 0, icon: true }); });
+}
+function setHero(id) { S.hero = id; save(); renderHeroes(); demo = { t: 0 }; Snd.shot(HEROES[id].shot); }
+const stepHero = d => setHero(HL[(HL.indexOf(S.hero) + d + HL.length) % HL.length]);
+$('hPrev').onclick = () => stepHero(-1); $('hNext').onclick = () => stepHero(1);
 $('worlds').onclick = e => { const b = e.target.closest('.lv'); if (b) startLevel(+b.dataset.l); };
 $('unlock').onclick = () => { S.open = true; save(); Snd.ready(); renderMap(); };
 $('goPlay').onclick = () => { Snd.click(); startLevel(nextLevel()); };
@@ -130,6 +145,7 @@ addEventListener('keydown', e => {
   if (/^F\d+$/.test(e.key) || e.metaKey) return;
   if (!$('modal').hidden) { if (e.code === 'Escape' && G?.paused && modalKey) { e.preventDefault(); resume(); } else if (!modalKey) e.preventDefault(); return; }
   const active = screen === 'game' || screen === 'lesson' || screen === 'test';
+  if (screen === 'home' && (e.code === 'ArrowLeft' || e.code === 'ArrowRight')) { e.preventDefault(); return stepHero(e.code === 'ArrowLeft' ? -1 : 1); }
   if (!active) { if (e.code === 'Escape' && screen !== 'home') show('home'); return; }
   if (/[^\x00-\x7f]/.test(e.key)) $('ime').hidden = false;
   // vẫn cho dùng Tab/Enter trên các nút khi chưa gõ
@@ -240,7 +256,7 @@ function gameKey(k) {
   const t = m.text[m.pos]; stat(t.ch, true); m.pos++; G.hits++; G.combo++; G.maxCombo = Math.max(G.maxCombo, G.combo); G.cast = 1;
   const mult = 1 + Math.min(4, G.combo / 15 | 0); G.score += Math.round(10 * tokWeight(t)) * mult;
   if (G.charge < 45 && ++G.charge === 45) Snd.ready();
-  Snd.key(G.combo); G.fx.push({ k: 'bolt', x: heroX() + 40, y: heroY() - 70, m, tx: monX(m), ty: laneY(m) - monR(m), t: 0, c: FINGERS[FINGER_OF[t.code]].color }); m.hurt = .12;
+  const [mx, my] = HEROES[S.hero].muz, hs = heroR() / 50; Snd.key(G.combo); Snd.shot(HEROES[S.hero].shot); G.fx.push({ k: 'bolt', h: S.hero, big: m.pos >= m.text.length, x: heroX() + mx * hs, y: heroY() + my * hs, m, tx: monX(m), ty: laneY(m) - (m.limb ? 0 : monR(m)), t: 0, c: FINGERS[FINGER_OF[t.code]].color }); m.hurt = .12;
   if (m.pos >= m.text.length) finish(m); hud();
 }
 function stat(ch, ok) { track(ch, ok); const s = G.keys[ch] || (G.keys[ch] = { n: 0, e: 0 }); s.n++; if (!ok) s.e++; }
@@ -278,6 +294,7 @@ function bite(m) {
   else { G.mons = G.mons.filter(q => q !== m); if (G.target === m) G.target = null; G.mons.forEach(q => q.p = Math.max(0, q.p - .2)); }
   hud(); if (G.lives <= 0) end(false);
 }
+const heroR = () => Math.min(58, (area.bot - area.top) * .15);
 const heroY = () => area.top + (area.bot - area.top) * .72;
 function hud() {
   if (!G) return; $('lives').innerHTML = [1, 2, 3].map(i => icon('heart', i <= G.lives ? '' : 'gone')).join(''); $('lives').setAttribute('aria-label', `Còn ${G.lives} mạng`);
@@ -330,11 +347,12 @@ function drawLabel(m, x, y, px, hot) {
   });
 }
 function drawGame(dt) {
-  G.hurt = Math.max(0, G.hurt - dt); G.cast = Math.max(0, G.cast - dt * 7);
-  drawHero(g, heroX(), heroY(), Math.min(62, (area.bot - area.top) * .16), { t: clock, cast: G.cast, hurt: G.hurt, theme: themeId() });
+  G.hurt = Math.max(0, G.hurt - dt); G.cast = Math.max(0, G.cast - dt * 6);
+  drawHero(g, S.hero, heroX(), heroY(), heroR(), { t: clock, cast: G.cast, hurt: G.hurt, theme: themeId() });
   if (G.boss) drawBossScene();
   const ms = [...G.mons].sort((a, b) => laneY(a) - laneY(b));
   for (const m of ms) if (m.type) drawMon(g, m.type, monX(m), laneY(m), monR(m), { t: m.t, hurt: m.hurt > 0 });
+  for (const f of G.fx) if (f.k === 'bolt') { f.t += dt; f.dead = drawShot(g, f); }
   for (const m of ms.sort((a, b) => (a === G.target) - (b === G.target))) {
     const x = monX(m), r = monR(m), lh = (area.bot - area.top) / Math.max(2, G.d.max), px = m.boss ? Math.min(38, Math.max(20, W / 34)) : m.limb ? Math.max(17, Math.min(27, (area.bot - area.top) / G.boss.n * .36)) : Math.max(17, Math.min(30, lh * .23));
     const y = m.boss ? area.top + px * 1.1 : m.limb ? laneY(m) - px * 1.25 : laneY(m) - r * 2.15 - px * .55; drawLabel(m, m.boss ? W / 2 : x, y, px, m === G.target);
@@ -342,9 +360,9 @@ function drawGame(dt) {
     rrect(g, bx - 2, by - 2, bw + 4, m.boss ? 16 : 11, 8, INK); rrect(g, bx, by, bw, m.boss ? 12 : 7, 6, '#fff'); if (k > .02) rrect(g, bx, by, bw * k, m.boss ? 12 : 7, 6, k > .5 ? '#3ddc84' : k > .25 ? '#ffb400' : '#ff1f4b');
   }
   for (const f of G.fx) {
+    if (f.k === 'bolt') continue;
     f.t += dt;
-    if (f.k === 'bolt') { const q = Math.min(1, f.t / .12), x = f.x + (f.tx - f.x) * q, y = f.y + (f.ty - f.y) * q; g.strokeStyle = f.c + '99'; g.lineWidth = 8; g.lineCap = 'round'; g.beginPath(); g.moveTo(f.x + (f.tx - f.x) * Math.max(0, q - .3), f.y + (f.ty - f.y) * Math.max(0, q - .3)); g.lineTo(x, y); g.stroke(); star(g, x, y, 17, '#fff', f.t * 20); star(g, x, y, 12, f.c, f.t * 20); f.dead = f.t > .13; }
-    else if (f.k === 'bit') { f.vy += 700 * dt; f.x += f.vx * dt; f.y += f.vy * dt; g.globalAlpha = Math.max(0, 1 - f.t / .8); f.star ? star(g, f.x, f.y, f.r * 1.3, f.c, f.t * 8) : circ(g, f.x, f.y, f.r, f.c); g.globalAlpha = 1; f.dead = f.t > .8; }
+    if (f.k === 'bit') { f.vy += 700 * dt; f.x += f.vx * dt; f.y += f.vy * dt; g.globalAlpha = Math.max(0, 1 - f.t / .8); f.star ? star(g, f.x, f.y, f.r * 1.3, f.c, f.t * 8) : circ(g, f.x, f.y, f.r, f.c); g.globalAlpha = 1; f.dead = f.t > .8; }
     else if (f.k === 'ring') { ['#ff5d8f', '#ffd60a', '#3ddc84', '#25cdf0', '#7c4dff'].forEach((c, i) => { g.strokeStyle = c; g.lineWidth = 16; g.globalAlpha = Math.max(0, 1 - f.t / .7); g.beginPath(); g.arc(f.x, f.y, Math.max(0, f.t * W * 1.7 - i * 17), 0, TAU); g.stroke(); }); g.globalAlpha = 1; f.dead = f.t > .7; }
     else { const px = f.big ? 46 : 24; g.font = `800 ${px}px "Baloo 2",sans-serif`; g.textAlign = 'center'; g.globalAlpha = Math.max(0, Math.min(1, 2 - f.t * 2)); g.lineWidth = 7; g.lineJoin = 'round'; g.strokeStyle = '#fff'; const x = Math.max(80, Math.min(W - 80, f.x)), y = f.y - Math.max(0, f.t) * 50; g.strokeText(f.s, x, y); g.fillStyle = f.c; g.fillText(f.s, x, y); g.globalAlpha = 1; f.dead = f.t > 1; }
   }
@@ -360,10 +378,14 @@ function drawBossScene() {
   b.state.forEach((s, i) => { if (s === 'dead') { const [ax, ay] = limbRoot(i); drawStump(g, ax + dx, ay, R, b.c, i); } });
   G.mons.filter(m => m.limb).sort((a, c) => (a === G.target) - (c === G.target)).forEach(m => limb(m.i, ...limbTip(m), m.hurt > 0));
 }
-function drawHome() {
-  const y = H * .93, r = Math.min(66, Math.max(32, Math.min(W * .046, H * .08))), wide = W > 900; drawHero(g, W * (wide ? .11 : .17), y, r * 1.5, { t: clock, cast: Math.max(0, Math.sin(clock * 3)), theme: themeId() });
-  if (wide) bossArt(g, bossOf(0), W * .85, y + 4, Math.min(W * .1, H * .19), 8, clock);
-  const n = wide ? 5 : 3; TH().mons.slice(0, n).forEach((t, i) => drawMon(g, t, W * (wide ? .24 + i * .1 : .42 + i * .21) + Math.sin(clock * .8 + i * 2) * 10, y + (i % 2 ? -r * .35 : r * .2), r * (i % 2 ? .85 : 1), { t: clock + i * 1.7 }));
+function drawHome(dt) {
+  const wide = W > 900, y = wide ? H - 158 : H - 196, r = Math.min(66, Math.max(30, Math.min(W * .046, H * .075))), hx = wide ? 175 : W * .24, hr = wide ? r * 1.22 : r * 1.12;
+  demo ||= { t: -1.2 }; demo.t += dt; if (demo.t > 2.6) demo.t = 0; const h = HEROES[S.hero], cast = demo.t < 0 ? 0 : Math.max(0, 1 - demo.t * 3.2), by = wide ? H * .93 : y;
+  if (wide) bossArt(g, bossOf(0), W * .86, by + 4, Math.min(W * .1, H * .19), 8, clock);
+  const n = wide ? 4 : 2, px = i => W * (wide ? .345 + i * .115 : .58 + i * .25) + Math.sin(clock * .8 + i * 2) * 8, hit = demo.t > h.dur && demo.t < h.dur + .3;
+  TH().mons.slice(0, n).forEach((t, i) => drawMon(g, t, px(i), by + (i % 2 ? -r * .35 : r * .1), r * (i % 2 ? .85 : 1), { t: clock + i * 1.7, hurt: hit && i === 0 }));
+  drawHero(g, S.hero, hx, y, hr, { t: clock, cast });
+  if (demo.t >= 0 && demo.t <= h.dur) drawShot(g, { h: S.hero, x: hx + h.muz[0] * hr / 50, y: y + h.muz[1] * hr / 50, tx: px(0), ty: by - r, t: demo.t, c: '#ff5d8f', big: true });
 }
 let last = 0;
 function frame(now) {
@@ -373,7 +395,7 @@ function frame(now) {
   if (G?.shake > 0) { G.shake -= dt; if (!calm) g.translate(rnd(-9, 9) * G.shake * 2, rnd(-9, 9) * G.shake * 2); }
   if (themeId() !== 'ocean') for (let i = 0; i < 4; i++) { const s = .7 + i % 3 * .3; cloud(g, ((i * .31 * W + clock * (calm ? 0 : 9 + i * 4)) % (W + 240)) - 160, H * (.07 + i % 3 * .085) + 20, s, scene > 2 || themeId() === 'halloween' ? '#ffffff70' : '#ffffffd9'); }
   ambient(g, W, H, calm ? 1 : clock, themeId());
-  if (screen === 'home') drawHome(); else if (G) drawGame(dt);
+  if (screen === 'home') drawHome(dt); else if (G) drawGame(dt);
 }
 
 /* ---------- Bài học đặt tay ---------- */
